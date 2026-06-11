@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3040 맞벌이 부부 첫 집 마련 수도권 입지 시뮬레이터</title>
+  
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg: #020617; /* Extreme Slate Black */
+      --panel-bg: rgba(9, 14, 26, 0.85); /* Dark Navy Glass */
+      --border: rgba(0, 255, 102, 0.2);
+      --border-hover: rgba(0, 255, 102, 0.6);
+      --text-main: #ffffff;
+      --text-muted: #8da2bb;
+      --accent-green: #00ff66; /* Neon Green */
+      --accent-mint: #00ffa3; /* Neon Mint */
+      --accent-lime: #ccff00; /* Neon Lime */
+      --accent-red: #ff3e3e; /* Warning Red */
+      --font-main: 'Inter', 'Noto Sans KR', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: var(--font-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+    }
+
+    /* Layout */
+    .dashboard-container {
+      display: flex;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Sidebar Panels */
+    .sidebar {
+      width: 420px;
+      background-color: #02040a;
+      border-right: 1px solid rgba(0, 255, 102, 0.15);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 25px;
+      gap: 20px;
+      z-index: 10;
+      flex-shrink: 0;
+      overflow-y: auto;
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 5px;
+    }
+    .sidebar::-webkit-scrollbar-thumb {
+      background: rgba(0, 255, 102, 0.2);
+      border-radius: 99px;
+    }
+
+    .brand {
+      margin-bottom: 5px;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .brand h1 span {
+      color: var(--accent-green);
+      display: block;
+      font-size: 0.85rem;
+      margin-top: 5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .section-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .section-card:hover {
+      border-color: var(--border-hover);
+      box-shadow: 0 0 15px rgba(0, 255, 102, 0.08);
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent-green);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    select, input[type="range"] {
+      width: 100%;
+      background-color: #0f172a;
+      border: 1px solid rgba(0, 255, 102, 0.2);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 6px;
+      outline: none;
+      font-family: var(--font-main);
+      font-size: 0.85rem;
+      transition: border-color 0.2s;
+    }
+
+    select:focus {
+      border-color: var(--accent-green);
+    }
+
+    /* Custom range styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      height: 6px;
+      background: #1e293b;
+      border: none;
+      padding: 0;
+      margin: 8px 0;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      cursor: pointer;
+      box-shadow: 0 0 8px var(--accent-green);
+    }
+
+    .slider-val {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .slider-val span.highlight {
+      color: var(--accent-lime);
+    }
+
+    /* Rankings List */
+    .rankings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding-right: 5px;
+    }
+
+    .rankings-list::-webkit-scrollbar {
+      width: 3px;
+    }
+    .rankings-list::-webkit-scrollbar-thumb {
+      background: rgba(0, 255, 102, 0.2);
+    }
+
+    .rank-item {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 6px;
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.2s;
+    }
+
+    .rank-item:hover {
+      border-color: var(--accent-green);
+      background: rgba(0, 255, 102, 0.05);
+    }
+
+    .rank-item.active {
+      border-color: var(--accent-green);
+      background: rgba(0, 255, 102, 0.1);
+      box-shadow: inset 0 0 5px rgba(0, 255, 102, 0.2);
+    }
+
+    .rank-station {
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .rank-region {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .rank-score {
+      font-family: 'Inter', sans-serif;
+      font-weight: 800;
+      color: var(--accent-green);
+      font-size: 0.95rem;
+    }
+
+    /* Map & Right Side */
+    .map-container {
+      flex-grow: 1;
+      position: relative;
+      height: 100%;
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      background: #020617;
+    }
+
+    /* Details Panel */
+    .details-panel {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 380px;
+      background: rgba(2, 4, 10, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 15px rgba(0, 255, 102, 0.1);
+      backdrop-filter: blur(10px);
+      transform: translateX(450px);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .details-panel.open {
+      transform: translateX(0);
+    }
+
+    .details-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid rgba(0, 255, 102, 0.15);
+      padding-bottom: 10px;
+    }
+
+    .details-title h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .details-title p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.2rem;
+      transition: color 0.2s;
+    }
+
+    .close-btn:hover {
+      color: var(--accent-green);
+    }
+
+    .score-badge-large {
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--accent-green);
+      text-align: center;
+      padding: 10px;
+      background: rgba(0, 255, 102, 0.05);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      text-shadow: 0 0 10px rgba(0, 255, 102, 0.3);
+    }
+
+    .score-badge-large span {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+      text-transform: uppercase;
+    }
+
+    .details-section-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-mint);
+      text-transform: uppercase;
+      border-left: 3px solid var(--accent-mint);
+      padding-left: 6px;
+      margin-bottom: 8px;
+    }
+
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .time-item {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255,255,255,0.05);
+      padding: 8px 10px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+
+    .time-name {
+      color: var(--text-muted);
+    }
+
+    .time-val {
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .time-val.green { color: var(--accent-green); }
+    .time-val.mint { color: var(--accent-mint); }
+    .time-val.red { color: var(--accent-red); }
+
+    /* Custom Leaflet pulse markers */
+    .leaflet-pulse-marker {
+      border-radius: 50%;
+      box-shadow: 0 0 0 0 rgba(0, 255, 102, 0.7);
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(0, 255, 102, 0.6);
+      }
+      70% {
+        transform: scale(1);
+        box-shadow: 0 0 0 12px rgba(0, 255, 102, 0);
+      }
+      100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(0, 255, 102, 0);
+      }
+    }
+
+    .leaflet-pulse-marker.GBD { background: #00ff66; }
+    .leaflet-pulse-marker.YBD { background: #00ff66; }
+    .leaflet-pulse-marker.CBD { background: #00ff66; }
+    .leaflet-pulse-marker.BBD { background: #00ff66; }
+
+    /* Legend */
+    .legend-card {
+      position: absolute;
+      bottom: 25px;
+      right: 25px;
+      background: rgba(2, 4, 10, 0.85);
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      border-radius: 8px;
+      z-index: 1000;
+      font-size: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-color {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    /* Override Leaflet dark layout rules */
+    .leaflet-bar {
+      border: 1px solid var(--border) !important;
+      background: #02040a !important;
+    }
+    .leaflet-bar a {
+      background-color: #02040a !important;
+      color: var(--text-main) !important;
+      border-bottom: 1px solid rgba(0, 255, 102, 0.1) !important;
+    }
+    .leaflet-bar a:hover {
+      background-color: rgba(0, 255, 102, 0.1) !important;
+      color: var(--accent-green) !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard-container">
+    <!-- Left Sidebar -->
+    <div class="sidebar">
+      <div class="brand">
+        <h1>수도권 입지 시뮬레이터 <span>Double-Income Commute Planner</span></h1>
+      </div>
+
+      <!-- Step 1: Workplaces -->
+      <div class="section-card">
+        <div class="section-title">
+          <span>👔</span> 맞벌이 부부 직장 설정
+        </div>
+        <div class="grid-2">
+          <div class="input-group">
+            <span class="input-label">남편 근무지</span>
+            <select id="spouse1-work">
+              <option value="GBD">강남 (GBD)</option>
+              <option value="CBD" selected>광화문 (CBD)</option>
+              <option value="YBD">여의도 (YBD)</option>
+              <option value="BBD">판교 (BBD)</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <span class="input-label">아내 근무지</span>
+            <select id="spouse2-work">
+              <option value="GBD">강남 (GBD)</option>
+              <option value="CBD">광화문 (CBD)</option>
+              <option value="YBD">여의도 (YBD)</option>
+              <option value="BBD" selected>판교 (BBD)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Commute slider -->
+      <div class="section-card">
+        <div class="section-title">
+          <span>⏱️</span> 통근 임계 마찰선 설정
+        </div>
+        <div class="input-group">
+          <div class="slider-val">
+            <span>최대 허용 통근 시간</span>
+            <span id="commute-val" class="highlight">50분</span>
+          </div>
+          <input type="range" id="max-commute" min="30" max="90" step="5" value="50">
+          <div style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.4;">
+            * <strong>50분 초과 시</strong> GAM(일반일치모형) 실증 결과 시세 하락 임계 구간(붕괴선)이 작동합니다.
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Engine Weights -->
+      <div class="section-card">
+        <div class="section-title">
+          <span>⚙️</span> 입지 엔진별 가중치
+        </div>
+        <div class="input-group">
+          <div class="slider-val">
+            <span>일자리 직주근접 (Job Weight)</span>
+            <span id="weight-job-val">3</span>
+          </div>
+          <input type="range" id="weight-job" min="1" max="5" value="3">
+        </div>
+        <div class="input-group">
+          <div class="slider-val">
+            <span>명품 학군가 접근성 (School Weight)</span>
+            <span id="weight-school-val">2</span>
+          </div>
+          <input type="range" id="weight-school" min="1" max="5" value="2">
+        </div>
+        <div class="input-group">
+          <div class="slider-val">
+            <span>교통 환승 편리도 (Transit Weight)</span>
+            <span id="weight-transit-val">1</span>
+          </div>
+          <input type="range" id="weight-transit" min="1" max="5" value="1">
+        </div>
+      </div>
+
+      <!-- Step 4: Rankings list -->
+      <div class="section-card" style="flex-grow: 1;">
+        <div class="section-title" style="justify-content: space-between;">
+          <span>🏆 맞춤 추천 지역 순위</span>
+          <span style="font-size: 0.75rem; color: var(--text-muted);" id="filter-count">51/51 개</span>
+        </div>
+        <div class="rankings-list" id="rankings-container">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Map Area -->
+    <div class="map-container">
+      <div id="map"></div>
+
+      <!-- Legend -->
+      <div class="legend-card">
+        <div class="legend-item">
+          <div class="legend-color" style="background: var(--accent-green); box-shadow: 0 0 5px var(--accent-green);"></div>
+          <span>최상 통근 요건 (양측 모두 30분 이내)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background: var(--accent-mint); box-shadow: 0 0 5px var(--accent-mint);"></div>
+          <span>안정 통근 요건 (양측 모두 설정 시간 이내)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background: var(--accent-red); box-shadow: 0 0 5px var(--accent-red);"></div>
+          <span>통근 한계 초과 (어느 한쪽이 50분 또는 설정 시간 초과)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background: #ffffff; border: 2px solid var(--accent-green);"></div>
+          <span>4대 핵심 업무지구 (GBD, YBD, CBD, BBD)</span>
+        </div>
+      </div>
+
+      <!-- Details Panel Overlay -->
+      <div class="details-panel" id="details-overlay">
+        <div class="details-header">
+          <div class="details-title">
+            <h2 id="det-station">공덕</h2>
+            <p id="det-region">마포_공덕</p>
+          </div>
+          <button class="close-btn" id="det-close">&times;</button>
+        </div>
+
+        <div class="score-badge-large">
+          <span>통합 입지 적합도</span>
+          <span id="det-score">85.4</span>
+        </div>
+
+        <div>
+          <div class="details-section-title">👔 부부 직장 통근 소요 시간</div>
+          <div class="time-grid">
+            <div class="time-item">
+              <span class="time-name">남편 (<span id="det-h-name">CBD</span>)</span>
+              <span class="time-val" id="det-h-time">15분</span>
+            </div>
+            <div class="time-item">
+              <span class="time-name">아내 (<span id="det-w-name">BBD</span>)</span>
+              <span class="time-val" id="det-w-time">68분</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="details-section-title">📚 4대 학원가 도달 시간 (학군 엔진)</div>
+          <div class="time-grid">
+            <div class="time-item">
+              <span class="time-name">대치동 학원가</span>
+              <span class="time-val mint" id="det-t-daechi">38분</span>
+            </div>
+            <div class="time-item">
+              <span class="time-name">목동 학원가</span>
+              <span class="time-val mint" id="det-t-mokdong">15분</span>
+            </div>
+            <div class="time-item">
+              <span class="time-name">중계동 학원가</span>
+              <span class="time-val mint" id="det-t-junggye">66분</span>
+            </div>
+            <div class="time-item">
+              <span class="time-name">평촌 학원가</span>
+              <span class="time-val mint" id="det-t-pyeongchon">44분</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="details-section-title">🚇 주요 교통 허브망 도달 시간</div>
+          <div class="time-grid">
+            <div class="time-item">
+              <span class="time-name">서울역</span>
+              <span class="time-val" id="det-t-seoul">11분</span>
+            </div>
+            <div class="time-item">
+              <span class="time-name">공덕역</span>
+              <span class="time-val" id="det-t-gongdeok">5분</span>
+            </div>
+            <div class="time-item">
+              <span class="time-name">왕십리역</span>
+              <span class="time-val" id="det-t-wangsimni">24분</span>
+            </div>
+            <div class="time-item">
+              <span class="time-name">사당역</span>
+              <span class="time-val" id="det-t-sadang">23분</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Embedded Data -->
+  <script>
+    const dataset = [
+  {
+    "region_name": "강남_강남",
+    "station": "강남",
+    "lat": 37.49771772,
+    "lng": 127.02791445,
+    "GBD_T": 6.0,
+    "YBD_T": 36.0,
+    "CBD_T": 37.0,
+    "BBD_T": 35.0,
+    "daechi_T": 15.0,
+    "mokdong_T": 42.0,
+    "junggye_T": 53.0,
+    "pyeongchon_T": 33.0,
+    "seoul_T": 37.0,
+    "wangsimni_T": 20.0,
+    "gongdeok_T": 37.0,
+    "sadang_T": 9.0
+  },
+  {
+    "region_name": "강남_대치",
+    "station": "대치",
+    "lat": 37.494601,
+    "lng": 127.063449,
+    "GBD_T": 21.0,
+    "YBD_T": 42.0,
+    "CBD_T": 44.0,
+    "BBD_T": 43.0,
+    "daechi_T": 5.0,
+    "mokdong_T": 41.0,
+    "junggye_T": 70.0,
+    "pyeongchon_T": 43.0,
+    "seoul_T": 42.0,
+    "wangsimni_T": 19.0,
+    "gongdeok_T": 41.0,
+    "sadang_T": 18.0
+  },
+  {
+    "region_name": "강남_수서",
+    "station": "수서",
+    "lat": 37.4875665,
+    "lng": 127.10152099999999,
+    "GBD_T": 24.0,
+    "YBD_T": 51.0,
+    "CBD_T": 54.0,
+    "BBD_T": 33.0,
+    "daechi_T": 10.0,
+    "mokdong_T": 51.0,
+    "junggye_T": 70.0,
+    "pyeongchon_T": 53.0,
+    "seoul_T": 51.0,
+    "wangsimni_T": 28.0,
+    "gongdeok_T": 53.0,
+    "sadang_T": 28.0
+  },
+  {
+    "region_name": "서초_교대",
+    "station": "교대",
+    "lat": 37.493957,
+    "lng": 127.014431,
+    "GBD_T": 8.0,
+    "YBD_T": 32.0,
+    "CBD_T": 36.0,
+    "BBD_T": 40.0,
+    "daechi_T": 12.0,
+    "mokdong_T": 40.0,
+    "junggye_T": 57.0,
+    "pyeongchon_T": 30.0,
+    "seoul_T": 34.0,
+    "wangsimni_T": 19.0,
+    "gongdeok_T": 36.0,
+    "sadang_T": 7.0
+  },
+  {
+    "region_name": "서초_반포",
+    "station": "반포",
+    "lat": 37.508171,
+    "lng": 127.011717,
+    "GBD_T": 22.0,
+    "YBD_T": 39.0,
+    "CBD_T": 39.0,
+    "BBD_T": 43.0,
+    "daechi_T": 22.0,
+    "mokdong_T": 36.0,
+    "junggye_T": 52.0,
+    "pyeongchon_T": 35.0,
+    "seoul_T": 32.0,
+    "wangsimni_T": 18.0,
+    "gongdeok_T": 32.0,
+    "sadang_T": 15.0
+  },
+  {
+    "region_name": "서초_양재",
+    "station": "양재",
+    "lat": 37.48458,
+    "lng": 127.03423,
+    "GBD_T": 16.0,
+    "YBD_T": 34.0,
+    "CBD_T": 38.0,
+    "BBD_T": 31.0,
+    "daechi_T": 6.0,
+    "mokdong_T": 36.0,
+    "junggye_T": 62.0,
+    "pyeongchon_T": 37.0,
+    "seoul_T": 37.0,
+    "wangsimni_T": 23.0,
+    "gongdeok_T": 38.0,
+    "sadang_T": 14.0
+  },
+  {
+    "region_name": "송파_잠실",
+    "station": "잠실",
+    "lat": 37.513305,
+    "lng": 127.100129,
+    "GBD_T": 15.0,
+    "YBD_T": 46.0,
+    "CBD_T": 37.0,
+    "BBD_T": 53.0,
+    "daechi_T": 19.0,
+    "mokdong_T": 45.0,
+    "junggye_T": 52.0,
+    "pyeongchon_T": 46.0,
+    "seoul_T": 38.0,
+    "wangsimni_T": 18.0,
+    "gongdeok_T": 38.0,
+    "sadang_T": 22.0
+  },
+  {
+    "region_name": "송파_가락",
+    "station": "가락시장",
+    "lat": 37.492661,
+    "lng": 127.1179895,
+    "GBD_T": 27.0,
+    "YBD_T": 51.0,
+    "CBD_T": 52.0,
+    "BBD_T": 41.0,
+    "daechi_T": 10.0,
+    "mokdong_T": 51.0,
+    "junggye_T": 58.0,
+    "pyeongchon_T": 53.0,
+    "seoul_T": 51.0,
+    "wangsimni_T": 29.0,
+    "gongdeok_T": 53.0,
+    "sadang_T": 28.0
+  },
+  {
+    "region_name": "송파_문정",
+    "station": "문정",
+    "lat": 37.485931,
+    "lng": 127.122473,
+    "GBD_T": 27.0,
+    "YBD_T": 48.0,
+    "CBD_T": 54.0,
+    "BBD_T": 43.0,
+    "daechi_T": 13.0,
+    "mokdong_T": 69.0,
+    "junggye_T": 58.0,
+    "pyeongchon_T": 57.0,
+    "seoul_T": 54.0,
+    "wangsimni_T": 34.0,
+    "gongdeok_T": 54.0,
+    "sadang_T": 34.0
+  },
+  {
+    "region_name": "마포_마포",
+    "station": "마포",
+    "lat": 37.539718,
+    "lng": 126.946043,
+    "GBD_T": 37.0,
+    "YBD_T": 13.0,
+    "CBD_T": 16.0,
+    "BBD_T": 63.0,
+    "daechi_T": 36.0,
+    "mokdong_T": 13.0,
+    "junggye_T": 61.0,
+    "pyeongchon_T": 48.0,
+    "seoul_T": 16.0,
+    "wangsimni_T": 25.0,
+    "gongdeok_T": 2.0,
+    "sadang_T": 24.0
+  },
+  {
+    "region_name": "마포_공덕",
+    "station": "공덕",
+    "lat": 37.543254624999996,
+    "lng": 126.9516214,
+    "GBD_T": 42.0,
+    "YBD_T": 16.0,
+    "CBD_T": 15.0,
+    "BBD_T": 68.0,
+    "daechi_T": 38.0,
+    "mokdong_T": 15.0,
+    "junggye_T": 66.0,
+    "pyeongchon_T": 44.0,
+    "seoul_T": 11.0,
+    "wangsimni_T": 24.0,
+    "gongdeok_T": 5.0,
+    "sadang_T": 23.0
+  },
+  {
+    "region_name": "마포_망원",
+    "station": "망원",
+    "lat": 37.556031,
+    "lng": 126.910129,
+    "GBD_T": 49.0,
+    "YBD_T": 25.0,
+    "CBD_T": 27.0,
+    "BBD_T": 75.0,
+    "daechi_T": 52.0,
+    "mokdong_T": 25.0,
+    "junggye_T": 73.0,
+    "pyeongchon_T": 52.0,
+    "seoul_T": 23.0,
+    "wangsimni_T": 35.0,
+    "gongdeok_T": 10.0,
+    "sadang_T": 31.0
+  },
+  {
+    "region_name": "성동_왕십리",
+    "station": "왕십리",
+    "lat": 37.5613704,
+    "lng": 127.038555,
+    "GBD_T": 23.0,
+    "YBD_T": 39.0,
+    "CBD_T": 24.0,
+    "BBD_T": 61.0,
+    "daechi_T": 20.0,
+    "mokdong_T": 39.0,
+    "junggye_T": 51.0,
+    "pyeongchon_T": 42.0,
+    "seoul_T": 25.0,
+    "wangsimni_T": 5.0,
+    "gongdeok_T": 24.0,
+    "sadang_T": 21.0
+  },
+  {
+    "region_name": "성동_옥수",
+    "station": "옥수",
+    "lat": 37.5410835,
+    "lng": 127.0180005,
+    "GBD_T": 21.0,
+    "YBD_T": 36.0,
+    "CBD_T": 21.0,
+    "BBD_T": 49.0,
+    "daechi_T": 22.0,
+    "mokdong_T": 39.0,
+    "junggye_T": 51.0,
+    "pyeongchon_T": 41.0,
+    "seoul_T": 22.0,
+    "wangsimni_T": 9.0,
+    "gongdeok_T": 23.0,
+    "sadang_T": 20.0
+  },
+  {
+    "region_name": "성동_성수",
+    "station": "성수",
+    "lat": 37.544628,
+    "lng": 127.055983,
+    "GBD_T": 26.0,
+    "YBD_T": 42.0,
+    "CBD_T": 27.0,
+    "BBD_T": 64.0,
+    "daechi_T": 26.0,
+    "mokdong_T": 42.0,
+    "junggye_T": 47.0,
+    "pyeongchon_T": 58.0,
+    "seoul_T": 28.0,
+    "wangsimni_T": 7.0,
+    "gongdeok_T": 28.0,
+    "sadang_T": 33.0
+  },
+  {
+    "region_name": "용산_용산",
+    "station": "신용산",
+    "lat": 37.52909,
+    "lng": 126.96788,
+    "GBD_T": 32.0,
+    "YBD_T": 25.0,
+    "CBD_T": 24.0,
+    "BBD_T": 66.0,
+    "daechi_T": 36.0,
+    "mokdong_T": 29.0,
+    "junggye_T": 53.0,
+    "pyeongchon_T": 32.0,
+    "seoul_T": 12.0,
+    "wangsimni_T": 21.0,
+    "gongdeok_T": 11.0,
+    "sadang_T": 11.0
+  },
+  {
+    "region_name": "용산_이촌",
+    "station": "이촌",
+    "lat": 37.522476,
+    "lng": 126.973816,
+    "GBD_T": 30.0,
+    "YBD_T": 29.0,
+    "CBD_T": 25.0,
+    "BBD_T": 63.0,
+    "daechi_T": 34.0,
+    "mokdong_T": 27.0,
+    "junggye_T": 57.0,
+    "pyeongchon_T": 30.0,
+    "seoul_T": 15.0,
+    "wangsimni_T": 14.0,
+    "gongdeok_T": 12.0,
+    "sadang_T": 9.0
+  },
+  {
+    "region_name": "영등포_영등포",
+    "station": "영등포",
+    "lat": 37.515756,
+    "lng": 126.907411,
+    "GBD_T": 38.0,
+    "YBD_T": 18.0,
+    "CBD_T": 28.0,
+    "BBD_T": 65.0,
+    "daechi_T": 37.0,
+    "mokdong_T": 17.0,
+    "junggye_T": 67.0,
+    "pyeongchon_T": 35.0,
+    "seoul_T": 22.0,
+    "wangsimni_T": 31.0,
+    "gongdeok_T": 18.0,
+    "sadang_T": 22.0
+  },
+  {
+    "region_name": "영등포_여의도",
+    "station": "여의도",
+    "lat": 37.521710999999996,
+    "lng": 126.92424249999999,
+    "GBD_T": 32.0,
+    "YBD_T": 9.0,
+    "CBD_T": 21.0,
+    "BBD_T": 59.0,
+    "daechi_T": 33.0,
+    "mokdong_T": 9.0,
+    "junggye_T": 65.0,
+    "pyeongchon_T": 43.0,
+    "seoul_T": 24.0,
+    "wangsimni_T": 30.0,
+    "gongdeok_T": 7.0,
+    "sadang_T": 22.0
+  },
+  {
+    "region_name": "영등포_당산",
+    "station": "당산",
+    "lat": 37.5343255,
+    "lng": 126.90241649999999,
+    "GBD_T": 41.0,
+    "YBD_T": 19.0,
+    "CBD_T": 27.0,
+    "BBD_T": 64.0,
+    "daechi_T": 36.0,
+    "mokdong_T": 10.0,
+    "junggye_T": 63.0,
+    "pyeongchon_T": 49.0,
+    "seoul_T": 26.0,
+    "wangsimni_T": 30.0,
+    "gongdeok_T": 15.0,
+    "sadang_T": 25.0
+  },
+  {
+    "region_name": "동작_노량진",
+    "station": "노량진",
+    "lat": 37.5138695,
+    "lng": 126.941294,
+    "GBD_T": 35.0,
+    "YBD_T": 18.0,
+    "CBD_T": 26.0,
+    "BBD_T": 67.0,
+    "daechi_T": 32.0,
+    "mokdong_T": 20.0,
+    "junggye_T": 65.0,
+    "pyeongchon_T": 42.0,
+    "seoul_T": 20.0,
+    "wangsimni_T": 29.0,
+    "gongdeok_T": 15.0,
+    "sadang_T": 21.0
+  },
+  {
+    "region_name": "동작_사당",
+    "station": "사당",
+    "lat": 37.4763995,
+    "lng": 126.98163349999999,
+    "GBD_T": 16.0,
+    "YBD_T": 31.0,
+    "CBD_T": 33.0,
+    "BBD_T": 49.0,
+    "daechi_T": 20.0,
+    "mokdong_T": 31.0,
+    "junggye_T": 64.0,
+    "pyeongchon_T": 21.0,
+    "seoul_T": 23.0,
+    "wangsimni_T": 25.0,
+    "gongdeok_T": 23.0,
+    "sadang_T": 5.0
+  },
+  {
+    "region_name": "노원_노원",
+    "station": "노원",
+    "lat": 37.655376000000004,
+    "lng": 127.061869,
+    "GBD_T": 59.0,
+    "YBD_T": 57.0,
+    "CBD_T": 41.0,
+    "BBD_T": 81.0,
+    "daechi_T": 60.0,
+    "mokdong_T": 57.0,
+    "junggye_T": 15.0,
+    "pyeongchon_T": 70.0,
+    "seoul_T": 38.0,
+    "wangsimni_T": 37.0,
+    "gongdeok_T": 43.0,
+    "sadang_T": 49.0
+  },
+  {
+    "region_name": "노원_중계",
+    "station": "중계",
+    "lat": 37.645052,
+    "lng": 127.064084,
+    "GBD_T": 52.0,
+    "YBD_T": 60.0,
+    "CBD_T": 42.0,
+    "BBD_T": 75.0,
+    "daechi_T": 47.0,
+    "mokdong_T": 61.0,
+    "junggye_T": 13.0,
+    "pyeongchon_T": 72.0,
+    "seoul_T": 46.0,
+    "wangsimni_T": 36.0,
+    "gongdeok_T": 42.0,
+    "sadang_T": 52.0
+  },
+  {
+    "region_name": "노원_석계",
+    "station": "석계",
+    "lat": 37.6150715,
+    "lng": 127.065758,
+    "GBD_T": 51.0,
+    "YBD_T": 53.0,
+    "CBD_T": 33.0,
+    "BBD_T": 78.0,
+    "daechi_T": 52.0,
+    "mokdong_T": 53.0,
+    "junggye_T": 30.0,
+    "pyeongchon_T": 69.0,
+    "seoul_T": 37.0,
+    "wangsimni_T": 18.0,
+    "gongdeok_T": 36.0,
+    "sadang_T": 39.0
+  },
+  {
+    "region_name": "도봉_도봉",
+    "station": "도봉",
+    "lat": 37.679441,
+    "lng": 127.045521,
+    "GBD_T": 70.0,
+    "YBD_T": 66.0,
+    "CBD_T": 45.0,
+    "BBD_T": 91.0,
+    "daechi_T": 53.0,
+    "mokdong_T": 67.0,
+    "junggye_T": 36.0,
+    "pyeongchon_T": 77.0,
+    "seoul_T": 49.0,
+    "wangsimni_T": 33.0,
+    "gongdeok_T": 52.0,
+    "sadang_T": 56.0
+  },
+  {
+    "region_name": "도봉_창동",
+    "station": "창동",
+    "lat": 37.653248,
+    "lng": 127.0479835,
+    "GBD_T": 60.0,
+    "YBD_T": 59.0,
+    "CBD_T": 45.0,
+    "BBD_T": 97.0,
+    "daechi_T": 59.0,
+    "mokdong_T": 59.0,
+    "junggye_T": 25.0,
+    "pyeongchon_T": 72.0,
+    "seoul_T": 40.0,
+    "wangsimni_T": 33.0,
+    "gongdeok_T": 45.0,
+    "sadang_T": 51.0
+  },
+  {
+    "region_name": "금천_금천구청",
+    "station": "금천구청",
+    "lat": 37.45576,
+    "lng": 126.894344,
+    "GBD_T": 50.0,
+    "YBD_T": 35.0,
+    "CBD_T": 43.0,
+    "BBD_T": 86.0,
+    "daechi_T": 58.0,
+    "mokdong_T": 29.0,
+    "junggye_T": 83.0,
+    "pyeongchon_T": 21.0,
+    "seoul_T": 37.0,
+    "wangsimni_T": 50.0,
+    "gongdeok_T": 34.0,
+    "sadang_T": 34.0
+  },
+  {
+    "region_name": "금천_가산",
+    "station": "가산디지털단지",
+    "lat": 37.480972,
+    "lng": 126.882666,
+    "GBD_T": 41.0,
+    "YBD_T": 33.0,
+    "CBD_T": 40.0,
+    "BBD_T": 69.0,
+    "daechi_T": 49.0,
+    "mokdong_T": 29.0,
+    "junggye_T": 82.0,
+    "pyeongchon_T": 30.0,
+    "seoul_T": 34.0,
+    "wangsimni_T": 46.0,
+    "gongdeok_T": 31.0,
+    "sadang_T": 25.0
+  },
+  {
+    "region_name": "과천_과천",
+    "station": "정부과천청사",
+    "lat": 37.426445,
+    "lng": 126.989802,
+    "GBD_T": 36.0,
+    "YBD_T": 48.0,
+    "CBD_T": 52.0,
+    "BBD_T": 40.0,
+    "daechi_T": 40.0,
+    "mokdong_T": 54.0,
+    "junggye_T": 81.0,
+    "pyeongchon_T": 11.0,
+    "seoul_T": 39.0,
+    "wangsimni_T": 43.0,
+    "gongdeok_T": 40.0,
+    "sadang_T": 17.0
+  },
+  {
+    "region_name": "성남분당_판교",
+    "station": "판교",
+    "lat": 37.394906375000005,
+    "lng": 127.11117285,
+    "GBD_T": 28.0,
+    "YBD_T": 53.0,
+    "CBD_T": 51.0,
+    "BBD_T": 12.0,
+    "daechi_T": 24.0,
+    "mokdong_T": 53.0,
+    "junggye_T": 76.0,
+    "pyeongchon_T": 42.0,
+    "seoul_T": 60.0,
+    "wangsimni_T": 39.0,
+    "gongdeok_T": 52.0,
+    "sadang_T": 33.0
+  },
+  {
+    "region_name": "성남분당_서현",
+    "station": "서현",
+    "lat": 37.384931,
+    "lng": 127.123249,
+    "GBD_T": 41.0,
+    "YBD_T": 70.0,
+    "CBD_T": 62.0,
+    "BBD_T": 29.0,
+    "daechi_T": 29.0,
+    "mokdong_T": 69.0,
+    "junggye_T": 85.0,
+    "pyeongchon_T": 52.0,
+    "seoul_T": 69.0,
+    "wangsimni_T": 43.0,
+    "gongdeok_T": 69.0,
+    "sadang_T": 48.0
+  },
+  {
+    "region_name": "성남분당_미금",
+    "station": "미금",
+    "lat": 37.35033066,
+    "lng": 127.10887740000001,
+    "GBD_T": 34.0,
+    "YBD_T": 57.0,
+    "CBD_T": 67.0,
+    "BBD_T": 23.0,
+    "daechi_T": 29.0,
+    "mokdong_T": 56.0,
+    "junggye_T": 82.0,
+    "pyeongchon_T": 62.0,
+    "seoul_T": 54.0,
+    "wangsimni_T": 50.0,
+    "gongdeok_T": 57.0,
+    "sadang_T": 38.0
+  },
+  {
+    "region_name": "하남_미사",
+    "station": "미사",
+    "lat": 37.56309,
+    "lng": 127.192954,
+    "GBD_T": 43.0,
+    "YBD_T": 69.0,
+    "CBD_T": 54.0,
+    "BBD_T": 76.0,
+    "daechi_T": 41.0,
+    "mokdong_T": 69.0,
+    "junggye_T": 65.0,
+    "pyeongchon_T": 81.0,
+    "seoul_T": 62.0,
+    "wangsimni_T": 35.0,
+    "gongdeok_T": 55.0,
+    "sadang_T": 50.0
+  },
+  {
+    "region_name": "하남_하남시청",
+    "station": "하남시청",
+    "lat": 37.541723,
+    "lng": 127.206901,
+    "GBD_T": 49.0,
+    "YBD_T": 75.0,
+    "CBD_T": 60.0,
+    "BBD_T": 78.0,
+    "daechi_T": 47.0,
+    "mokdong_T": 75.0,
+    "junggye_T": 71.0,
+    "pyeongchon_T": 87.0,
+    "seoul_T": 68.0,
+    "wangsimni_T": 41.0,
+    "gongdeok_T": 61.0,
+    "sadang_T": 56.0
+  },
+  {
+    "region_name": "광명_철산",
+    "station": "철산",
+    "lat": 37.47616,
+    "lng": 126.868217,
+    "GBD_T": 44.0,
+    "YBD_T": 37.0,
+    "CBD_T": 47.0,
+    "BBD_T": 71.0,
+    "daechi_T": 52.0,
+    "mokdong_T": 29.0,
+    "junggye_T": 85.0,
+    "pyeongchon_T": 32.0,
+    "seoul_T": 41.0,
+    "wangsimni_T": 52.0,
+    "gongdeok_T": 38.0,
+    "sadang_T": 28.0
+  },
+  {
+    "region_name": "광명_광명사거리",
+    "station": "광명사거리",
+    "lat": 37.47927,
+    "lng": 126.854854,
+    "GBD_T": 47.0,
+    "YBD_T": 40.0,
+    "CBD_T": 49.0,
+    "BBD_T": 74.0,
+    "daechi_T": 53.0,
+    "mokdong_T": 31.0,
+    "junggye_T": 86.0,
+    "pyeongchon_T": 35.0,
+    "seoul_T": 43.0,
+    "wangsimni_T": 51.0,
+    "gongdeok_T": 42.0,
+    "sadang_T": 31.0
+  },
+  {
+    "region_name": "광명_광명역",
+    "station": "광명역",
+    "lat": 37.415995,
+    "lng": 126.884523,
+    "GBD_T": 54.0,
+    "YBD_T": 42.0,
+    "CBD_T": 38.0,
+    "BBD_T": 91.0,
+    "daechi_T": 60.0,
+    "mokdong_T": 36.0,
+    "junggye_T": 79.0,
+    "pyeongchon_T": 33.0,
+    "seoul_T": 20.0,
+    "wangsimni_T": 40.0,
+    "gongdeok_T": 30.0,
+    "sadang_T": 38.0
+  },
+  {
+    "region_name": "안양동안_범계",
+    "station": "범계",
+    "lat": 37.389783,
+    "lng": 126.950752,
+    "GBD_T": 40.0,
+    "YBD_T": 53.0,
+    "CBD_T": 56.0,
+    "BBD_T": 49.0,
+    "daechi_T": 48.0,
+    "mokdong_T": 53.0,
+    "junggye_T": 85.0,
+    "pyeongchon_T": 5.0,
+    "seoul_T": 44.0,
+    "wangsimni_T": 50.0,
+    "gongdeok_T": 43.0,
+    "sadang_T": 21.0
+  },
+  {
+    "region_name": "안양동안_평촌",
+    "station": "평촌",
+    "lat": 37.394346,
+    "lng": 126.963881,
+    "GBD_T": 38.0,
+    "YBD_T": 51.0,
+    "CBD_T": 54.0,
+    "BBD_T": 49.0,
+    "daechi_T": 42.0,
+    "mokdong_T": 56.0,
+    "junggye_T": 83.0,
+    "pyeongchon_T": 5.0,
+    "seoul_T": 41.0,
+    "wangsimni_T": 45.0,
+    "gongdeok_T": 42.0,
+    "sadang_T": 19.0
+  },
+  {
+    "region_name": "안양동안_인덕원",
+    "station": "인덕원",
+    "lat": 37.401901,
+    "lng": 126.976718,
+    "GBD_T": 36.0,
+    "YBD_T": 48.0,
+    "CBD_T": 52.0,
+    "BBD_T": 46.0,
+    "daechi_T": 40.0,
+    "mokdong_T": 54.0,
+    "junggye_T": 81.0,
+    "pyeongchon_T": 4.0,
+    "seoul_T": 39.0,
+    "wangsimni_T": 43.0,
+    "gongdeok_T": 40.0,
+    "sadang_T": 17.0
+  },
+  {
+    "region_name": "안양만안_안양",
+    "station": "안양",
+    "lat": 37.401929,
+    "lng": 126.922647,
+    "GBD_T": 53.0,
+    "YBD_T": 29.0,
+    "CBD_T": 51.0,
+    "BBD_T": 71.0,
+    "daechi_T": 62.0,
+    "mokdong_T": 40.0,
+    "junggye_T": 90.0,
+    "pyeongchon_T": 13.0,
+    "seoul_T": 29.0,
+    "wangsimni_T": 57.0,
+    "gongdeok_T": 40.0,
+    "sadang_T": 34.0
+  },
+  {
+    "region_name": "안양만안_명학",
+    "station": "명학",
+    "lat": 37.384435,
+    "lng": 126.935579,
+    "GBD_T": 50.0,
+    "YBD_T": 47.0,
+    "CBD_T": 54.0,
+    "BBD_T": 65.0,
+    "daechi_T": 65.0,
+    "mokdong_T": 43.0,
+    "junggye_T": 93.0,
+    "pyeongchon_T": 10.0,
+    "seoul_T": 48.0,
+    "wangsimni_T": 60.0,
+    "gongdeok_T": 43.0,
+    "sadang_T": 31.0
+  },
+  {
+    "region_name": "고양일산_정발산",
+    "station": "정발산",
+    "lat": 37.659709,
+    "lng": 126.773254,
+    "GBD_T": 77.0,
+    "YBD_T": 73.0,
+    "CBD_T": 58.0,
+    "BBD_T": 104.0,
+    "daechi_T": 77.0,
+    "mokdong_T": 53.0,
+    "junggye_T": 92.0,
+    "pyeongchon_T": 92.0,
+    "seoul_T": 35.0,
+    "wangsimni_T": 62.0,
+    "gongdeok_T": 43.0,
+    "sadang_T": 52.0
+  },
+  {
+    "region_name": "고양일산_대화",
+    "station": "대화",
+    "lat": 37.675883,
+    "lng": 126.747756,
+    "GBD_T": 82.0,
+    "YBD_T": 69.0,
+    "CBD_T": 63.0,
+    "BBD_T": 117.0,
+    "daechi_T": 83.0,
+    "mokdong_T": 60.0,
+    "junggye_T": 100.0,
+    "pyeongchon_T": 91.0,
+    "seoul_T": 40.0,
+    "wangsimni_T": 68.0,
+    "gongdeok_T": 49.0,
+    "sadang_T": 67.0
+  },
+  {
+    "region_name": "시흥_시흥대야",
+    "station": "시흥대야",
+    "lat": 37.4504787,
+    "lng": 126.793142,
+    "GBD_T": 68.0,
+    "YBD_T": 53.0,
+    "CBD_T": 61.0,
+    "BBD_T": 66.0,
+    "daechi_T": 77.0,
+    "mokdong_T": 50.0,
+    "junggye_T": 102.0,
+    "pyeongchon_T": 63.0,
+    "seoul_T": 51.0,
+    "wangsimni_T": 72.0,
+    "gongdeok_T": 47.0,
+    "sadang_T": 57.0
+  },
+  {
+    "region_name": "시흥_시흥시청",
+    "station": "시흥시청",
+    "lat": 37.3814109,
+    "lng": 126.805946,
+    "GBD_T": 78.0,
+    "YBD_T": 67.0,
+    "CBD_T": 73.0,
+    "BBD_T": 73.0,
+    "daechi_T": 90.0,
+    "mokdong_T": 59.0,
+    "junggye_T": 114.0,
+    "pyeongchon_T": 53.0,
+    "seoul_T": 67.0,
+    "wangsimni_T": 79.0,
+    "gongdeok_T": 66.0,
+    "sadang_T": 64.0
+  },
+  {
+    "region_name": "안산단원_중앙",
+    "station": "중앙",
+    "lat": 37.316055,
+    "lng": 126.838532,
+    "GBD_T": 64.0,
+    "YBD_T": 72.0,
+    "CBD_T": 79.0,
+    "BBD_T": 76.0,
+    "daechi_T": 71.0,
+    "mokdong_T": 70.0,
+    "junggye_T": 109.0,
+    "pyeongchon_T": 22.0,
+    "seoul_T": 68.0,
+    "wangsimni_T": 77.0,
+    "gongdeok_T": 68.0,
+    "sadang_T": 45.0
+  },
+  {
+    "region_name": "안산단원_초지",
+    "station": "초지",
+    "lat": 37.320416333333334,
+    "lng": 126.80678433333333,
+    "GBD_T": 66.0,
+    "YBD_T": 76.0,
+    "CBD_T": 83.0,
+    "BBD_T": 78.0,
+    "daechi_T": 75.0,
+    "mokdong_T": 72.0,
+    "junggye_T": 111.0,
+    "pyeongchon_T": 24.0,
+    "seoul_T": 70.0,
+    "wangsimni_T": 79.0,
+    "gongdeok_T": 70.0,
+    "sadang_T": 47.0
+  },
+  {
+    "region_name": "안산상록_상록수",
+    "station": "상록수",
+    "lat": 37.302845,
+    "lng": 126.866533,
+    "GBD_T": 59.0,
+    "YBD_T": 73.0,
+    "CBD_T": 76.0,
+    "BBD_T": 69.0,
+    "daechi_T": 70.0,
+    "mokdong_T": 64.0,
+    "junggye_T": 106.0,
+    "pyeongchon_T": 20.0,
+    "seoul_T": 64.0,
+    "wangsimni_T": 73.0,
+    "gongdeok_T": 65.0,
+    "sadang_T": 41.0
+  },
+  {
+    "region_name": "안산상록_한대앞",
+    "station": "한대앞",
+    "lat": 37.309835,
+    "lng": 126.85358099999999,
+    "GBD_T": 62.0,
+    "YBD_T": 69.0,
+    "CBD_T": 76.0,
+    "BBD_T": 77.0,
+    "daechi_T": 68.0,
+    "mokdong_T": 70.0,
+    "junggye_T": 106.0,
+    "pyeongchon_T": 21.0,
+    "seoul_T": 65.0,
+    "wangsimni_T": 76.0,
+    "gongdeok_T": 65.0,
+    "sadang_T": 43.0
+  }
+];
+
+    const hubs = {
+      "GBD": { name: "강남 업무지구 (GBD)", coord: [37.4979, 127.0276] },
+      "YBD": { name: "여의도 업무지구 (YBD)", coord: [37.5216, 126.9242] },
+      "CBD": { name: "도심 업무지구 (CBD)", coord: [37.5700, 126.9790] },
+      "BBD": { name: "판교 업무지구 (BBD)", coord: [37.4020, 127.1086] }
+    };
+  </script>
+
+  <!-- Simulation Logic -->
+  <script>
+    // Initialize Map
+    const map = L.map('map', {
+      zoomControl: true,
+      attributionControl: true
+    }).setView([37.545, 127.005], 11);
+
+    // Dark Tile Layer
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      subdomains: 'abcd',
+      maxZoom: 20
+    }).addTo(map);
+
+    // Dom elements
+    const s1WorkSelect = document.getElementById('spouse1-work');
+    const s2WorkSelect = document.getElementById('spouse2-work');
+    const maxCommuteSlider = document.getElementById('max-commute');
+    const maxCommuteVal = document.getElementById('commute-val');
+
+    const wJobSlider = document.getElementById('weight-job');
+    const wSchoolSlider = document.getElementById('weight-school');
+    const wTransitSlider = document.getElementById('weight-transit');
+    
+    const wJobVal = document.getElementById('weight-job-val');
+    const wSchoolVal = document.getElementById('weight-school-val');
+    const wTransitVal = document.getElementById('weight-transit-val');
+
+    const rankingsContainer = document.getElementById('rankings-container');
+    const filterCountText = document.getElementById('filter-count');
+
+    // Details elements
+    const detailsOverlay = document.getElementById('details-overlay');
+    const detClose = document.getElementById('det-close');
+    const detStation = document.getElementById('det-station');
+    const detRegion = document.getElementById('det-region');
+    const detScore = document.getElementById('det-score');
+    const detHName = document.getElementById('det-h-name');
+    const detWName = document.getElementById('det-w-name');
+    const detHTime = document.getElementById('det-h-time');
+    const detWTime = document.getElementById('det-w-time');
+    
+    const detDaechi = document.getElementById('det-t-daechi');
+    const detMokdong = document.getElementById('det-t-mokdong');
+    const detJunggye = document.getElementById('det-t-junggye');
+    const detPyeongchon = document.getElementById('det-t-pyeongchon');
+
+    const detSeoul = document.getElementById('det-t-seoul');
+    const detGongdeok = document.getElementById('det-t-gongdeok');
+    const detWangsimni = document.getElementById('det-t-wangsimni');
+    const detSadang = document.getElementById('det-t-sadang');
+
+    // State
+    let markers = [];
+    let hubMarkers = [];
+    let activeLines = [];
+    let selectedRecord = null;
+
+    // Render Business District Hubs
+    function renderHubs() {
+      // Clear old hubs
+      hubMarkers.forEach(m => map.removeLayer(m));
+      hubMarkers = [];
+
+      for (const [key, val] of Object.entries(hubs)) {
+        const isSelected = s1WorkSelect.value === key || s2WorkSelect.value === key;
+        
+        // Custom pulse div icon
+        const pulseIcon = L.divIcon({
+          className: `leaflet-pulse-marker ${key}`,
+          iconSize: isSelected ? [18, 18] : [12, 12],
+          iconAnchor: isSelected ? [9, 9] : [6, 6]
+        });
+
+        const marker = L.marker(val.coord, { icon: pulseIcon }).addTo(map);
+        marker.bindTooltip(`<strong>${val.name}</strong>`, { direction: 'top', permanent: false });
+        hubMarkers.push(marker);
+
+        // Add a static dotted circle border for selected hubs
+        if (isSelected) {
+          const circle = L.circle(val.coord, {
+            radius: 800,
+            color: '#00ff66',
+            fill: false,
+            dashArray: '3, 6',
+            weight: 1.5
+          }).addTo(map);
+          hubMarkers.push(circle);
+        }
+      }
+    }
+
+    // Calculate Scores & Filters
+    function updateSimulation() {
+      const hWork = s1WorkSelect.value;
+      const wWork = s2WorkSelect.value;
+      const maxCommute = parseInt(maxCommuteSlider.value);
+      
+      const wJob = parseInt(wJobSlider.value);
+      const wSchool = parseInt(wSchoolSlider.value);
+      const wTransit = parseInt(wTransitSlider.value);
+
+      // Update slider texts
+      maxCommuteVal.textContent = `${maxCommute}분`;
+      if (maxCommute > 50) {
+        maxCommuteVal.className = 'highlight';
+        maxCommuteVal.style.color = 'var(--accent-lime)';
+      } else if (maxCommute === 50) {
+        maxCommuteVal.style.color = 'var(--accent-green)';
+        maxCommuteVal.className = '';
+      } else {
+        maxCommuteVal.style.color = 'var(--accent-mint)';
+        maxCommuteVal.className = '';
+      }
+
+      wJobVal.textContent = wJob;
+      wSchoolVal.textContent = wSchool;
+      wTransitVal.textContent = wTransit;
+
+      // Clear existing markers
+      markers.forEach(m => map.removeLayer(m));
+      markers = [];
+
+      // Calculate scores for all records
+      const scoredRecords = dataset.map(rec => {
+        const hTime = rec[`${hWork}_T`];
+        const wTime = rec[`${wWork}_T`];
+
+        // Job Gravity Score: lower travel time = higher score
+        const avgCommute = (hTime + wTime) / 2;
+        const jobScore = Math.max(0, 100 * (1 - avgCommute / 75));
+
+        // School Gravity Score: min travel time to any of 4 academies
+        const minAcademy = Math.min(rec.daechi_T, rec.mokdong_T, rec.junggye_T, rec.pyeongchon_T);
+        const schoolScore = Math.max(0, 100 * (1 - minAcademy / 60));
+
+        // Transit Gravity Score: min travel time to any of 4 transit hubs
+        const minTransit = Math.min(rec.seoul_T, rec.sadang_T, rec.gongdeok_T, rec.wangsimni_T);
+        const transitScore = Math.max(0, 100 * (1 - minTransit / 50));
+
+        // Integrated Score
+        const totalWeight = wJob + wSchool + wTransit;
+        const integratedScore = ((jobScore * wJob) + (schoolScore * wSchool) + (transitScore * wTransit)) / totalWeight;
+
+        // Check if satisfies criteria
+        // Green: both commutes <= 30 mins
+        // Mint: both commutes <= maxCommute
+        // Red: either commute > maxCommute or either commute > 50 mins
+        let status = 'satisfies';
+        if (hTime > maxCommute || wTime > maxCommute || hTime > 50 || wTime > 50) {
+          status = 'fail';
+        } else if (hTime <= 30 && wTime <= 30) {
+          status = 'excellent';
+        }
+
+        return {
+          ...rec,
+          hTime,
+          wTime,
+          integratedScore: Math.round(integratedScore * 10) / 10,
+          status
+        };
+      });
+
+      // Filter and Sort
+      // We sort by Integrated Score descending
+      const sortedRecords = [...scoredRecords].sort((a, b) => b.integratedScore - a.integratedScore);
+
+      // Render Markers on Map
+      sortedRecords.forEach(rec => {
+        if (!rec.lat || !rec.lng) return;
+
+        let markerColor = 'var(--accent-mint)';
+        let markerGlow = 'rgba(0, 255, 163, 0.4)';
+        let radius = 6;
+        let weight = 1.5;
+        let opacity = 0.85;
+
+        if (rec.status === 'excellent') {
+          markerColor = 'var(--accent-green)';
+          markerGlow = 'rgba(0, 255, 102, 0.6)';
+          radius = 8;
+          weight = 2.5;
+        } else if (rec.status === 'fail') {
+          markerColor = 'var(--accent-red)';
+          markerGlow = 'rgba(255, 62, 62, 0.2)';
+          radius = 5;
+          opacity = 0.4;
+          weight = 1;
+        }
+
+        const marker = L.circleMarker([rec.lat, rec.lng], {
+          radius: radius,
+          fillColor: markerColor,
+          color: markerColor,
+          weight: weight,
+          opacity: opacity,
+          fillOpacity: 0.6
+        }).addTo(map);
+
+        marker.bindTooltip(`<strong>${rec.station}</strong> (${rec.integratedScore}점)`, { direction: 'top' });
+
+        // Click event
+        marker.on('click', () => {
+          showDetails(rec);
+        });
+
+        markers.push(marker);
+        rec.marker = marker; // save reference
+      });
+
+      // Populate rankings sidebar
+      rankingsContainer.innerHTML = '';
+      
+      // We display all matching ones, but fails are shown muted
+      sortedRecords.forEach(rec => {
+        const item = document.createElement('div');
+        item.className = 'rank-item';
+        if (selectedRecord && selectedRecord.station === rec.station) {
+          item.classList.add('active');
+        }
+
+        let badgeColorStyle = 'var(--accent-green)';
+        if (rec.status === 'fail') {
+          badgeColorStyle = 'var(--accent-red)';
+          item.style.opacity = '0.5';
+        } else if (rec.status === 'satisfies') {
+          badgeColorStyle = 'var(--accent-mint)';
+        }
+
+        item.innerHTML = `
+          <div>
+            <div class="rank-station">${rec.station}</div>
+            <div class="rank-region">${rec.region_name} | 통근: ${rec.hTime}분/${rec.wTime}분</div>
+          </div>
+          <div class="rank-score" style="color: ${badgeColorStyle};">${rec.integratedScore}</div>
+        `;
+
+        item.addEventListener('click', () => {
+          // Highlight rank item
+          document.querySelectorAll('.rank-item').forEach(el => el.classList.remove('active'));
+          item.classList.add('active');
+          
+          // Center map on marker and open details
+          map.setView([rec.lat, rec.lng], 12);
+          showDetails(rec);
+        });
+
+        rankingsContainer.appendChild(item);
+      });
+
+      // Count satisfying ones
+      const satisfyCount = sortedRecords.filter(r => r.status !== 'fail').length;
+      filterCountText.textContent = `${satisfyCount} / ${sortedRecords.length} 개 만족`;
+      
+      renderHubs();
+
+      // Redraw lines if there is an active selection
+      if (selectedRecord) {
+        const updatedSelected = sortedRecords.find(r => r.station === selectedRecord.station);
+        if (updatedSelected) showDetails(updatedSelected);
+      }
+    }
+
+    // Draw lines from selected region to the two hubs
+    function drawCommuteLines(rec) {
+      // Clear old lines
+      activeLines.forEach(l => map.removeLayer(l));
+      activeLines = [];
+
+      const hHub = hubs[s1WorkSelect.value];
+      const wHub = hubs[s2WorkSelect.value];
+
+      // Line to Husband's workplace
+      const hLine = L.polyline([[rec.lat, rec.lng], hHub.coord], {
+        color: 'var(--accent-green)',
+        weight: 2,
+        dashArray: '5, 8',
+        opacity: 0.85
+      }).addTo(map);
+      activeLines.push(hLine);
+
+      // Line to Wife's workplace
+      const wLine = L.polyline([[rec.lat, rec.lng], wHub.coord], {
+        color: 'var(--accent-mint)',
+        weight: 2,
+        dashArray: '5, 8',
+        opacity: 0.85
+      }).addTo(map);
+      activeLines.push(wLine);
+    }
+
+    // Show details of clicked region
+    function showDetails(rec) {
+      selectedRecord = rec;
+      drawCommuteLines(rec);
+
+      // Populate text details
+      detStation.textContent = `${rec.station}역 일대`;
+      detRegion.textContent = rec.region_name;
+      detScore.textContent = rec.integratedScore;
+
+      const hWork = s1WorkSelect.value;
+      const wWork = s2WorkSelect.value;
+
+      detHName.textContent = hWork;
+      detWName.textContent = wWork;
+
+      detHTime.textContent = `${rec.hTime}분`;
+      detWTime.textContent = `${rec.wTime}분`;
+
+      // Set class colors based on time
+      detHTime.className = rec.hTime <= 30 ? 'time-val green' : (rec.hTime > 50 ? 'time-val red' : 'time-val mint');
+      detWTime.className = rec.wTime <= 30 ? 'time-val green' : (rec.wTime > 50 ? 'time-val red' : 'time-val mint');
+
+      // Academies
+      detDaechi.textContent = `${rec.daechi_T}분`;
+      detMokdong.textContent = `${rec.mokdong_T}분`;
+      detJunggye.textContent = `${rec.junggye_T}분`;
+      detPyeongchon.textContent = `${rec.pyeongchon_T}분`;
+
+      // Color coding academies
+      [
+        [detDaechi, rec.daechi_T],
+        [detMokdong, rec.mokdong_T],
+        [detJunggye, rec.junggye_T],
+        [detPyeongchon, rec.pyeongchon_T]
+      ].forEach(([el, val]) => {
+        el.className = val <= 20 ? 'time-val green' : (val > 45 ? 'time-val red' : 'time-val mint');
+      });
+
+      // Transit Hubs
+      detSeoul.textContent = `${rec.seoul_T}분`;
+      detGongdeok.textContent = `${rec.gongdeok_T}분`;
+      detWangsimni.textContent = `${rec.wangsimni_T}분`;
+      detSadang.textContent = `${rec.sadang_T}분`;
+
+      [
+        [detSeoul, rec.seoul_T],
+        [detGongdeok, rec.gongdeok_T],
+        [detWangsimni, rec.wangsimni_T],
+        [detSadang, rec.sadang_T]
+      ].forEach(([el, val]) => {
+        el.className = val <= 15 ? 'time-val green' : (val > 35 ? 'time-val red' : 'time-val mint');
+      });
+
+      // Open panel
+      detailsOverlay.classList.add('open');
+    }
+
+    // Close details panel
+    detClose.addEventListener('click', () => {
+      detailsOverlay.classList.remove('open');
+      activeLines.forEach(l => map.removeLayer(l));
+      activeLines = [];
+      selectedRecord = null;
+    });
+
+    // Bind event listeners to controls
+    [s1WorkSelect, s2WorkSelect].forEach(el => {
+      el.addEventListener('change', () => {
+        updateSimulation();
+      });
+    });
+
+    [maxCommuteSlider, wJobSlider, wSchoolSlider, wTransitSlider].forEach(el => {
+      el.addEventListener('input', () => {
+        updateSimulation();
+      });
+    });
+
+    // Init
+    updateSimulation();
+
+  </script>
+
+</body>
+</html>

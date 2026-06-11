@@ -1,0 +1,29 @@
+# Local python package installation
+.codex_pip/
+
+# Data directories
+data/raw/
+# Exclude large datasets exceeding GitHub limits (>50MB/100MB)
+data/processed/gravity_model/gravity_model_master.csv
+data/processed/gravity_model/gravity_model_master_20y.csv
+data/processed/gravity_model/ols_final_data.csv
+data/processed/gravity_model/ols_visualization_aggregated.csv
+
+# Output packages and archives
+outputs/*.zip
+outputs/share_package/
+
+# Python cache & virtual environment
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+.venv/
+venv/
+ENV/
+
+# System & IDE files
+.DS_Store
+.vscode/
+.idea/
+Thumbs.db

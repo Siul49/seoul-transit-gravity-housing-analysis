@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3040 맞벌이 부부 첫 집 마련을 위한 수도권 아파트 3대 입지 엔진 실증 분석</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Outfit:wght@300;400;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #020617; /* Extreme Slate Black */
+      --slide-bg: #090e1a; /* Dark Navy Black */
+      --sidebar-bg: #02040a; /* Pure Black Sidebar */
+      --sidebar-border: #0f172a;
+      --text-main: #ffffff; /* High contrast White */
+      --text-muted: #8da2bb; /* Muted Slate */
+      --accent-navy: #00ff66; /* Neon Green */
+      --accent-teal: #00ffa3; /* Neon Mint Green */
+      --accent-red: #ccff00; /* Neon Lime Yellow */
+      --accent-green: #00ff66; /* Neon Green */
+      --card-bg: rgba(9, 14, 26, 0.85);
+      --card-border: rgba(0, 255, 102, 0.2);
+      --font-outfit: 'Outfit', 'Noto Sans KR', sans-serif;
+      --font-inter: 'Inter', 'Noto Sans KR', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: var(--font-inter);
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      width: 320px;
+      background-color: var(--sidebar-bg);
+      border-right: 1px solid var(--sidebar-border);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 30px 20px;
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .sidebar .brand {
+      margin-bottom: 30px;
+    }
+
+    .sidebar .brand h2 {
+      font-family: var(--font-outfit);
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: 0.5px;
+      line-height: 1.4;
+    }
+
+    .sidebar .brand h2 span {
+      color: var(--accent-navy);
+      display: block;
+      font-size: 0.85rem;
+      margin-top: 5px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .sidebar .slide-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      flex-grow: 1;
+      padding-right: 5px;
+    }
+
+    /* Scrollbar Styling */
+    .slide-list::-webkit-scrollbar {
+      width: 4px;
+    }
+    .slide-list::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.1);
+    }
+    .slide-list::-webkit-scrollbar-thumb {
+      background: rgba(0, 255, 102, 0.2);
+      border-radius: 99px;
+    }
+
+    .sidebar .slide-list li {
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar .slide-list li span.num {
+      font-family: var(--font-outfit);
+      font-weight: 600;
+      color: var(--accent-navy);
+      background: rgba(0, 255, 102, 0.1);
+      width: 20px;
+      height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      font-size: 0.75rem;
+    }
+
+    .sidebar .slide-list li:hover {
+      background: rgba(0, 255, 102, 0.05);
+      color: var(--text-main);
+    }
+
+    .sidebar .slide-list li.active {
+      background: rgba(0, 255, 102, 0.1);
+      color: #00ff66;
+      font-weight: 700;
+      border-color: rgba(0, 255, 102, 0.4);
+    }
+
+    .sidebar .slide-list li.active span.num {
+      background: var(--accent-navy);
+      color: #000000;
+    }
+
+    .sidebar .footer-info {
+      margin-top: 20px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--sidebar-border);
+      padding-top: 15px;
+      line-height: 1.5;
+    }
+
+    /* Main Presentation Area */
+    .presentation-container {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      height: 100%;
+      background: radial-gradient(circle at 80% 20%, #0c1824 0%, #020617 100%);
+    }
+
+    /* Progress Bar */
+    .progress-bar-container {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 100;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-navy), var(--accent-teal));
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Slide Deck */
+    .slide-deck {
+      flex-grow: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .slide {
+      position: absolute;
+      width: calc(100% - 40px);
+      height: calc(100% - 40px);
+      background-color: var(--slide-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 35px 45px;
+      box-shadow: 0 0 25px rgba(0, 255, 102, 0.08);
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.97) translateY(10px);
+      transition: opacity 0.4s ease, transform 0.4s ease, visibility 0.4s;
+      z-index: 1;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1) translateY(0);
+      z-index: 5;
+    }
+
+    /* Slide Content Layout */
+    .slide-header {
+      margin-bottom: 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid rgba(0, 255, 102, 0.15);
+      padding-bottom: 15px;
+    }
+
+    .slide-header h1 {
+      font-size: 2.3rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      font-family: var(--font-inter);
+    }
+
+    .slide-header h1 span.slide-label {
+      color: var(--accent-navy);
+      font-family: var(--font-outfit);
+      font-size: 1.1rem;
+      font-weight: 800;
+      display: block;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+    }
+
+    .slide-header .slide-meta {
+      font-family: var(--font-outfit);
+      font-size: 1rem;
+      color: var(--accent-navy);
+      background: rgba(0, 255, 102, 0.1);
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 255, 102, 0.2);
+    }
+
+    .slide-body {
+      flex-grow: 1;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 50px;
+      align-items: stretch;
+      min-height: 0;
+    }
+
+    .slide-body.full-width {
+      grid-template-columns: 1fr;
+    }
+
+    .slide-text-content {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      height: 100%;
+      overflow-y: auto;
+      padding-right: 10px;
+    }
+
+    .slide-text-content > *:first-child {
+      margin-top: auto;
+    }
+
+    .slide-text-content > *:last-child {
+      margin-bottom: auto;
+    }
+
+    .slide-text-content::-webkit-scrollbar {
+      width: 4px;
+    }
+    .slide-text-content::-webkit-scrollbar-thumb {
+      background: rgba(0, 255, 102, 0.2);
+      border-radius: 99px;
+    }
+
+    .slide-text-content p {
+      font-size: 1.45rem;
+      line-height: 1.6;
+      color: var(--text-main);
+    }
+
+    .slide-text-content strong.highlight {
+      color: var(--accent-navy);
+      font-weight: 700;
+    }
+
+    .slide-visual-content {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      padding: 20px;
+      min-height: 300px;
+    }
+
+    /* Key Points / Bullet Lists */
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bullet-list li {
+      position: relative;
+      padding-left: 22px;
+      font-size: 1.35rem;
+      line-height: 1.6;
+      color: var(--text-main);
+    }
+
+    .bullet-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--accent-navy);
+    }
+
+    .bullet-list li strong {
+      color: var(--accent-navy);
+      font-weight: 700;
+    }
+
+    /* Large title slide style */
+    .title-slide {
+      text-align: center;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .title-slide h1 {
+      font-size: 2.8rem;
+      font-weight: 800;
+      line-height: 1.25;
+      background: linear-gradient(135deg, #ffffff 30%, #00ff66 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .title-slide h2 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--accent-teal);
+      font-family: var(--font-outfit);
+    }
+
+    .title-slide .divider {
+      width: 100px;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent-navy), var(--accent-teal));
+      border-radius: 2px;
+      margin: 10px 0;
+    }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      width: 100%;
+    }
+
+    .info-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 30px 25px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      transition: all 0.2s ease;
+    }
+
+    .info-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(0, 255, 102, 0.6);
+      box-shadow: 0 0 15px rgba(0, 255, 102, 0.2);
+    }
+
+    .info-card h3 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .info-card h3 span.badge {
+      font-size: 0.85rem;
+      background: rgba(0, 255, 102, 0.1);
+      color: var(--accent-navy);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .info-card p {
+      font-size: 1.15rem;
+      line-height: 1.5;
+      color: var(--text-main);
+    }
+
+    /* Interactive Timeline (Slide 6) */
+    .timeline-container {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      width: 100%;
+      height: 100%;
+      justify-content: center;
+    }
+
+    .timeline-track {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      margin-bottom: 20px;
+      padding: 0 20px;
+    }
+
+    .timeline-track::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background-color: rgba(0, 255, 102, 0.2);
+      z-index: 1;
+      transform: translateY(-50%);
+    }
+
+    .timeline-node {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: #090e1a;
+      border: 3px solid rgba(0, 255, 102, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      cursor: pointer;
+      font-family: var(--font-outfit);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .timeline-node:hover {
+      border-color: var(--accent-navy);
+      transform: scale(1.1);
+      box-shadow: 0 0 10px rgba(0, 255, 102, 0.3);
+    }
+
+    .timeline-node.active {
+      border-color: var(--accent-teal);
+      background-color: rgba(0, 255, 179, 0.2);
+      color: var(--text-main);
+      box-shadow: 0 0 15px rgba(0, 255, 179, 0.4);
+    }
+
+    .timeline-node .node-label {
+      position: absolute;
+      top: -30px;
+      white-space: nowrap;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .timeline-node.active .node-label {
+      color: var(--text-main);
+    }
+
+    .timeline-details {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(0, 255, 179, 0.3);
+      border-radius: 8px;
+      padding: 20px;
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .timeline-details h4 {
+      font-size: 1.1rem;
+      color: var(--text-main);
+      font-weight: 700;
+      border-bottom: 1px solid rgba(0, 255, 179, 0.2);
+      padding-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .timeline-details h4 span.date {
+      color: var(--accent-teal);
+      font-family: var(--font-outfit);
+    }
+
+    .timeline-details p {
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    /* Formulas styling */
+    .math-formula {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.35rem;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 16px 24px;
+      border-radius: 8px;
+      border-left: 4px solid var(--accent-navy);
+      margin: 15px 0;
+      letter-spacing: 0.5px;
+      color: var(--text-main);
+      display: inline-block;
+      border-top: 1px solid rgba(0, 255, 102, 0.1);
+      border-right: 1px solid rgba(0, 255, 102, 0.1);
+      border-bottom: 1px solid rgba(0, 255, 102, 0.1);
+    }
+
+    /* Controls Overlay */
+    .navigation-overlay {
+      position: absolute;
+      bottom: 25px;
+      right: 35px;
+      display: flex;
+      gap: 10px;
+      z-index: 100;
+    }
+
+    .nav-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: rgba(9, 14, 26, 0.8);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.2s;
+      user-select: none;
+    }
+
+    .nav-btn:hover {
+      background: var(--accent-navy);
+      border-color: var(--accent-navy);
+      color: #000000;
+    }
+
+    .nav-btn:active {
+      transform: scale(0.95);
+    }
+
+    .slide-counter {
+      height: 40px;
+      padding: 0 15px;
+      border-radius: 8px;
+      background: rgba(9, 14, 26, 0.8);
+      border: 1px solid var(--card-border);
+      color: var(--accent-navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-outfit);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .slide-counter span.current {
+      color: var(--text-main);
+      margin-right: 2px;
+    }
+
+    /* Hotkey Help Icon */
+    .hotkey-help {
+      position: absolute;
+      bottom: 25px;
+      left: 35px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: rgba(9, 14, 26, 0.5);
+      padding: 6px 12px;
+      border-radius: 6px;
+      z-index: 100;
+      border: 1px solid var(--card-border);
+      pointer-events: none;
+    }
+
+    /* Visual Overhaul Additions */
+    /* Slide 2: Persona Commute */
+    .persona-profile-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 5px;
+    }
+    .persona-profile-card {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(0, 255, 102, 0.2);
+      border-radius: 8px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .persona-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent-navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .persona-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .route-visual {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      padding: 5px;
+      justify-content: center;
+    }
+    .route-path {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 12px 18px;
+      border-radius: 8px;
+      border-left: 4px solid var(--accent-navy);
+    }
+    .route-node {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+    .route-arrow {
+      color: var(--accent-navy);
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .route-time {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent-teal);
+      margin-left: auto;
+    }
+
+    /* Slide 4: Formula Breakdown */
+    .formula-decomposition {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0;
+      width: 100%;
+    }
+    .formula-fraction {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+    }
+    .formula-numerator {
+      background: rgba(0, 255, 102, 0.05);
+      border: 1px solid rgba(0, 255, 102, 0.4);
+      color: var(--text-main);
+      padding: 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      text-align: center;
+      width: 100%;
+    }
+    .formula-line {
+      width: 100%;
+      height: 3px;
+      background: var(--accent-navy);
+    }
+    .formula-denominator {
+      background: rgba(0, 255, 179, 0.05);
+      border: 1px solid rgba(0, 255, 179, 0.4);
+      color: var(--text-main);
+      padding: 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      text-align: center;
+      width: 100%;
+    }
+    .formula-floor-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(204, 255, 0, 0.15);
+      border: 1px solid rgba(204, 255, 0, 0.4);
+      color: var(--accent-red);
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 4px;
+      margin-top: 5px;
+    }
+
+    /* Slide 5: Data Source Infographics */
+    .source-panel-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      width: 100%;
+    }
+    .source-panel-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 30px 25px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      transition: all 0.2s;
+    }
+    .source-panel-card:hover {
+      border-color: rgba(0,255,102,0.6);
+      box-shadow: 0 0 15px rgba(0,255,102,0.15);
+    }
+    .source-panel-header {
+      font-size: 1.45rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 10px;
+    }
+    .source-section {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .source-section-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--accent-teal);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .source-section-content {
+      font-size: 1.25rem;
+      color: var(--text-main);
+      line-height: 1.4;
+      font-weight: 600;
+    }
+
+    /* Slide 7: Preprocessing Pipeline */
+    .pipeline-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      width: 100%;
+      justify-content: center;
+    }
+    .pipeline-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      width: 100%;
+      overflow-x: auto;
+      padding: 10px 0;
+    }
+    .pipeline-node {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(0, 255, 102, 0.3);
+      border-radius: 8px;
+      padding: 22px 18px;
+      flex: 1;
+      min-width: 220px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pipeline-node-num {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--accent-teal);
+      text-transform: uppercase;
+    }
+    .pipeline-node-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .pipeline-node-desc {
+      font-size: 1.05rem;
+      color: var(--text-main);
+      line-height: 1.4;
+      font-weight: 600;
+    }
+    .pipeline-connector {
+      font-size: 1.5rem;
+      color: var(--accent-navy);
+      font-weight: 800;
+      user-select: none;
+    }
+
+    /* Slide 9: Ablation Study Sticker */
+    .metric-badge-large {
+      background: rgba(0, 0, 0, 0.4);
+      border: 2px dashed var(--accent-navy);
+      border-radius: 12px;
+      padding: 25px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 100%;
+    }
+    .metric-badge-value {
+      font-size: 4rem;
+      font-weight: 800;
+      color: var(--accent-navy);
+      font-family: var(--font-outfit);
+      line-height: 1;
+      text-shadow: 0 0 10px rgba(0, 255, 102, 0.4);
+    }
+    .metric-badge-label {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    /* Slide 12: Challenge & Defense Dashboard */
+    .challenge-defense-container {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      width: 100%;
+      height: 100%;
+      justify-content: center;
+    }
+    .cd-row {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 15px;
+      align-items: stretch;
+    }
+    .cd-card-challenge {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .cd-card-defense {
+      background: rgba(0, 255, 102, 0.03);
+      border: 1px solid rgba(0, 255, 102, 0.3);
+      border-radius: 8px;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .cd-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 3px;
+      width: max-content;
+      text-transform: uppercase;
+    }
+    .cd-badge-challenge {
+      background: rgba(255, 255, 255, 0.1);
+      color: #8da2bb;
+    }
+    .cd-badge-defense {
+      background: rgba(0, 255, 102, 0.15);
+      color: #8bffb4;
+    }
+    .cd-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    
+    /* Sidebar Collapsible Transition Styles */
+    body {
+      transition: all 0.3s ease;
+    }
+    
+    .sidebar {
+      transition: width 0.3s ease, padding 0.3s ease, opacity 0.3s ease;
+      overflow-x: hidden;
+    }
+    
+    .sidebar.collapsed {
+      width: 0;
+      padding: 30px 0;
+      opacity: 0;
+      border-right: none;
+    }
+
+    .presentation-container {
+      transition: all 0.3s ease;
+    }
+    
+    .sidebar-toggle-btn {
+      position: absolute;
+      bottom: 25px;
+      left: 35px;
+      z-index: 110;
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: rgba(9, 14, 26, 0.85);
+      border: 1px solid var(--card-border);
+      color: var(--accent-navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: all 0.2s ease;
+      box-shadow: 0 0 10px rgba(0, 255, 102, 0.1);
+    }
+    .sidebar-toggle-btn:hover {
+      background: var(--accent-navy);
+      border-color: var(--accent-navy);
+      color: #000000;
+      box-shadow: 0 0 15px rgba(0, 255, 102, 0.3);
+    }
+    
+    .hotkey-help {
+      left: 90px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      transition: left 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar Nav -->
+  <aside class="sidebar">
+    <div class="brand">
+      <h2>수도권 아파트 입지 분석<span>3대 엔진 실증 모델</span></h2>
+    </div>
+    <ul class="slide-list" id="slideList">
+      <!-- Generated via JS -->
+    </ul>
+    <div class="footer-info">
+      데이터사이언스 기말 프로젝트<br>
+      분석 데이터: 2006.01 ~ 2026.06<br>
+      (실거래 약 128만 건 전수 분석)
+    </div>
+  </aside>
+
+  <!-- Main Presentation Container -->
+  <div class="presentation-container">
+    <!-- Sidebar toggle button -->
+    <button class="sidebar-toggle-btn" id="sidebarToggle" title="목차 접기/펴기 (Tab)">☰</button>
+
+    <!-- Progress Line -->
+    <div class="progress-bar-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- Slide Deck -->
+    <div class="slide-deck" id="slideDeck">
+      <!-- Generated via JS -->
+    </div>
+
+    <!-- Navigation Overlay -->
+    <div class="navigation-overlay">
+      <div class="slide-counter">
+        <span class="current" id="currentCounter">1</span> / <span id="totalCounter">14</span>
+      </div>
+      <button class="nav-btn" id="prevBtn" title="이전 슬라이드 (← / PgUp)">&lt;</button>
+      <button class="nav-btn" id="nextBtn" title="다음 슬라이드 (→ / Space / PgDown)">&gt;</button>
+    </div>
+
+    <!-- Hotkey Info -->
+    <div class="hotkey-help">
+      [단축키] 이동: <b>방향키 / Space</b> | 목차: <b>Tab</b>
+    </div>
+  </div>
+
+  <script>
+    // Slide Data Array (Highly Visual & Text-Concise, No scripts)
+    const slideData = [
+      {
+        title: "수도권 집값을 움직이는 3대 입지 엔진",
+        label: "Slide 1. 타이틀",
+        meta: "0:00 ~ 0:40",
+        fullWidth: true,
+        content: `
+          <div class="title-slide">
+            <h1>수도권 집값을 움직이는 3대 입지 엔진</h1>
+            <h2>직주근접성, 학군 접근성, 교통허브 연결성의 가격 설명력 분석</h2>
+            <div class="divider"></div>
+            <p style="font-size: 1.35rem; color: var(--text-main); margin-top: 15px; font-weight: 600;">3040 맞벌이 직장인의 첫 집 마련을 위한 데이터 과학 실증 가이드</p>
+            <p style="font-size: 1.1rem; color: var(--accent-navy); margin-top: 10px; font-weight: 700;">데이터사이언스 기말 프로젝트</p>
+          </div>
+        `
+      },
+      {
+        title: "페르소나 설정 및 기존 주택 선택의 한계",
+        label: "Slide 2. 연구 배경",
+        meta: "0:40 ~ 1:20",
+        content: `
+          <div class="slide-text-content" style="gap: 15px; justify-content: center;">
+            <p style="font-size: 1.35rem; color: var(--accent-navy); font-weight: 800;">3040 맞벌이 부부 페르소나</p>
+            <div class="persona-profile-grid">
+              <div class="persona-profile-card">
+                <div class="persona-name">🧔 남편 (30대 후반 IT 연구원) ➔ 💼 CBD (광화문) 통근</div>
+              </div>
+              <div class="persona-profile-card">
+                <div class="persona-name">👩 아내 (30대 중반 금융 마케터) ➔ 💼 BBD (판교) 통근</div>
+              </div>
+              <div class="persona-profile-card" style="border-color: rgba(0, 255, 179, 0.3);">
+                <div class="persona-name" style="color: var(--accent-teal);">👶 자녀 (7세) ➔ 📚 초등학교 및 대흥 학원가 통학</div>
+              </div>
+            </div>
+          </div>
+          <div class="slide-visual-content" style="flex-direction: column; gap: 10px; align-items: stretch; justify-content: center;">
+            <div class="route-visual">
+              <div class="route-path">
+                <span class="route-node">🏡 공덕(주거지)</span>
+                <span class="route-arrow">➔</span>
+                <span class="route-node">💼 CBD (광화문)</span>
+                <span class="route-time">⏱️ 15분</span>
+              </div>
+              <div class="route-path" style="border-left-color: var(--accent-teal);">
+                <span class="route-node">🏡 공덕(주거지)</span>
+                <span class="route-arrow">➔</span>
+                <span class="route-node">💼 BBD (판교)</span>
+                <span class="route-time">⏱️ 40분</span>
+              </div>
+              <div class="route-path" style="border-left-color: var(--accent-green);">
+                <span class="route-node">🏡 공덕(주거지)</span>
+                <span class="route-arrow">➔</span>
+                <span class="route-node">📚 대흥 학원가</span>
+                <span class="route-time">⏱️ 8분</span>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        title: "해결책 제안: 수도권 아파트를 움직이는 3대 입지 엔진",
+        label: "Slide 3. 분석 프레임",
+        meta: "1:20 ~ 2:10",
+        fullWidth: true,
+        content: `
+          <div style="display: flex; flex-direction: column; gap: 30px; width: 100%; height: 100%; justify-content: center;">
+            <h3 style="font-size: 1.5rem; text-align: center; font-weight: 800; color: var(--text-main); margin-bottom: 15px;">수도권 집값을 견인하는 3대 입지 엔진</h3>
+            <div class="cards-grid" style="gap: 25px;">
+              <div class="info-card" style="border: 1px solid rgba(0, 255, 102, 0.4); border-top: 5px solid var(--accent-navy); padding: 30px 25px;">
+                <h3 style="font-size: 1.35rem; color: var(--accent-navy);">일자리 엔진 <span class="badge" style="background: rgba(0, 255, 102, 0.15); color: var(--accent-navy); font-size: 0.8rem;">Job Gravity</span></h3>
+                <div style="font-size: 2.2rem; font-weight: 800; color: var(--text-main); margin: 15px 0;">4대 업무지구</div>
+                <p style="color: var(--accent-navy); font-weight: 700; font-size: 1.1rem;">강남 ➔ 여의도 ➔ 광화문 ➔ 판교</p>
+              </div>
+              <div class="info-card" style="border: 1px solid rgba(0, 255, 179, 0.4); border-top: 5px solid var(--accent-teal); padding: 30px 25px;">
+                <h3 style="font-size: 1.35rem; color: var(--accent-teal);">학군 엔진 <span class="badge" style="background: rgba(0, 255, 179, 0.15); color: var(--accent-teal); font-size: 0.8rem;">School Gravity</span></h3>
+                <div style="font-size: 2.2rem; font-weight: 800; color: var(--text-main); margin: 15px 0;">4대 학원가</div>
+                <p style="color: var(--accent-teal); font-weight: 700; font-size: 1.1rem;">대치동 ➔ 목동 ➔ 평촌 ➔ 중계동</p>
+              </div>
+              <div class="info-card" style="border: 1px solid rgba(0, 255, 102, 0.4); border-top: 5px solid var(--accent-green); padding: 30px 25px;">
+                <h3 style="font-size: 1.35rem; color: var(--accent-green);">교통 엔진 <span class="badge" style="background: rgba(0, 255, 102, 0.15); color: var(--accent-green); font-size: 0.8rem;">Transit Gravity</span></h3>
+                <div style="font-size: 2.2rem; font-weight: 800; color: var(--text-main); margin: 15px 0;">다중 환승 허브</div>
+                <p style="color: var(--accent-green); font-weight: 700; font-size: 1.1rem;">서울역 ➔ 청량리역 ➔ 사당역 등</p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        title: "중력모형 설계: 편리함을 숫자로 바꾸는 과학적 공식",
+        label: "Slide 4. 수식 설계",
+        meta: "2:10 ~ 2:50",
+        fullWidth: true,
+        content: `
+          <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; width: 100%; height: 100%;">
+            <p style="font-weight: 800; color: var(--accent-navy); font-size: 1.5rem; text-align: center;">중력모형을 이용한 입지 강도 정량화</p>
+            <div class="math-formula" style="font-size: 2.2rem; padding: 20px 40px; text-align: center; margin: 15px 0;">
+              Gravity<sub>i</sub> = &Sigma; ( M<sub>j</sub> / max(5, T<sub>ij</sub>) )
+            </div>
+            <div class="formula-decomposition" style="width: 60%; max-width: 600px;">
+              <div class="formula-fraction" style="width: 100%;">
+                <div class="formula-numerator" style="font-size: 1.25rem; padding: 15px;">분자: 인프라 규모 질량 (M<sub>j</sub>)</div>
+                <div class="formula-line" style="height: 3px; background: var(--accent-navy);"></div>
+                <div class="formula-denominator" style="font-size: 1.25rem; padding: 15px;">분모: 목적지 도달시간 (T<sub>ij</sub>)</div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        title: "입지 엔진 데이터 구축: 무엇을 어떻게 수치화했는가?",
+        label: "Slide 5. 데이터 소스",
+        meta: "2:50 ~ 3:40",
+        fullWidth: true,
+        content: `
+          <div style="display: flex; flex-direction: column; gap: 20px; width: 100%; height: 100%; justify-content: center;">
+            <p style="font-size: 1.3rem; color: var(--accent-navy); font-weight: 800; text-align: center; margin-bottom: 10px;">
+              3대 입지 엔진 데이터 구성 요소 명세
+            </p>
+            <div class="source-panel-grid">
+              <div class="source-panel-card" style="border-left: 5px solid var(--accent-navy);">
+                <div class="source-panel-header">
+                  <span style="color: var(--accent-navy);">💼 일자리 엔진</span>
+                  <span style="font-size: 0.8rem; color: var(--accent-navy); font-weight: bold;">JOB</span>
+                </div>
+                <div class="source-section">
+                  <div class="source-section-title">인프라 질량 (M_j)</div>
+                  <div class="source-section-content">국세청 근로소득 연말정산 데이터</div>
+                </div>
+                <div class="source-section" style="margin-top: 10px;">
+                  <div class="source-section-title">소요시간 (T_ij)</div>
+                  <div class="source-section-content">네이버 API 핀포인트 최단 소요시간</div>
+                </div>
+              </div>
+              
+              <div class="source-panel-card" style="border-left: 5px solid var(--accent-teal);">
+                <div class="source-panel-header">
+                  <span style="color: var(--accent-teal);">📚 학군 엔진</span>
+                  <span style="font-size: 0.8rem; color: var(--accent-teal); font-weight: bold;">SCHOOL</span>
+                </div>
+                <div class="source-section">
+                  <div class="source-section-title">인프라 질량 (M_j)</div>
+                  <div class="source-section-content">교육청 공식 등록 학원 인프라 수</div>
+                </div>
+                <div class="source-section" style="margin-top: 10px;">
+                  <div class="source-section-title">소요시간 (T_ij)</div>
+                  <div class="source-section-content">네이버 API 학원가 대표 역사 시간</div>
+                </div>
+              </div>
+              
+              <div class="source-panel-card" style="border-left: 5px solid var(--accent-green);">
+                <div class="source-panel-header">
+                  <span style="color: var(--accent-green);">🚇 교통 엔진</span>
+                  <span style="font-size: 0.8rem; color: var(--accent-green); font-weight: bold;">TRANSIT</span>
+                </div>
+                <div class="source-section">
+                  <div class="source-section-title">인프라 질량 (M_j)</div>
+                  <div class="source-section-content">역사별 환승 가능한 노선 가중치 수</div>
+                </div>
+                <div class="source-section" style="margin-top: 10px;">
+                  <div class="source-section-title">소요시간 (T_ij)</div>
+                  <div class="source-section-content">네이버 API 교통 허브 역사 도달 시간</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        title: "데이터 구축: 시간의 왜곡을 해결하는 동적 개통 소급 패널티",
+        label: "Slide 6. 시계열 전처리",
+        meta: "3:40 ~ 4:30",
+        content: `
+          <div class="slide-text-content" style="justify-content: center; gap: 15px;">
+            <p style="font-size: 1.25rem; font-weight: 800; color: var(--accent-navy);">시간의 왜곡 차단: 노선 개통 소급 패널티</p>
+            <p style="font-size: 1.05rem; line-height: 1.6; color: var(--text-main);">과거 실거래 분석 시 미래 정보 유출(Data Leakage)을 방지하기 위해 <b>거래 시점(deal_time)</b> 기준 미개통 노선에 동적 시간 패널티를 가중 연산했습니다.</p>
+            <div class="info-card" style="padding: 15px; border-color: rgba(0, 255, 102, 0.3); background: rgba(0,0,0,0.2); font-size: 1.1rem; text-align: center; color: var(--accent-navy); font-weight: bold;">
+              과거 미개통 노선망 판정 ➔ 최단 도달소요시간에 동적 패널티 누적 가산 ➔ 엔진 계산
+            </div>
+          </div>
+          <div class="slide-visual-content">
+            <div class="timeline-container">
+              <div class="timeline-track">
+                <div class="timeline-node active" data-id="1">16<div class="node-label">신분당선 연장</div></div>
+                <div class="timeline-node" data-id="2">18.06<div class="node-label">서해선 개통</div></div>
+                <div class="timeline-node" data-id="3">18.12<div class="node-label">9호선 3단계</div></div>
+                <div class="timeline-node" data-id="4">22<div class="node-label">신분당선 북부</div></div>
+              </div>
+              <div class="timeline-details" id="timelineDetails" style="border-color: rgba(0, 255, 179, 0.3); background: rgba(9, 13, 22, 0.9);">
+                <h4>신분당선 광교/남부 연장선 미개통 패널티 <span class="date" style="color: var(--accent-teal);">2016년 1월 개통</span></h4>
+                <p style="font-size: 0.95rem; line-height: 1.5; color: var(--text-main); margin-top: 5px;">2016년 1월 이전 거래 보정:<br>- <strong>GBD_T(강남): +25.0분 추가</strong><br>- <strong>CBD_T(도심): +15.0분 추가</strong></p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        title: "데이터 정제: 신뢰할 수 있는 가이드라인을 위한 정교한 전처리",
+        label: "Slide 7. 정제 및 규모",
+        meta: "4:30 ~ 5:10",
+        fullWidth: true,
+        content: `
+          <div class="slide-text-content" style="grid-column: span 2; justify-content: center; gap: 20px;">
+            <p style="font-weight: 800; color: var(--accent-navy); text-align: center; font-size: 1.4rem; margin-bottom: 5px;">
+              실거래 데이터 128만 건 정제 및 가공 파이프라인
+            </p>
+            <div class="pipeline-wrapper">
+              <div class="pipeline-container" style="gap: 15px;">
+                <div class="pipeline-node" style="border-color: rgba(0, 255, 102, 0.4); padding: 18px; min-width: 170px;">
+                  <span class="pipeline-node-num" style="font-size: 0.85rem;">Step 1</span>
+                  <span class="pipeline-node-title" style="font-size: 1.05rem;">원시 거래 수집</span>
+                  <span class="pipeline-node-desc" style="font-size: 0.85rem; color: var(--text-main); font-weight: 600;">실거래 128만 건 로드</span>
+                </div>
+                <div class="pipeline-connector" style="color: var(--accent-navy); font-size: 1.5rem;">➔</div>
+                <div class="pipeline-node" style="border-color: rgba(0, 255, 102, 0.4); padding: 18px; min-width: 170px;">
+                  <span class="pipeline-node-num" style="color: var(--accent-navy); font-size: 0.85rem;">Step 2</span>
+                  <span class="pipeline-node-title" style="font-size: 1.05rem;">이상치 필터링</span>
+                  <span class="pipeline-node-desc" style="font-size: 0.85rem; color: var(--text-main); font-weight: 600;">해제거래 / 지하층 제거</span>
+                </div>
+                <div class="pipeline-connector" style="color: var(--accent-navy); font-size: 1.5rem;">➔</div>
+                <div class="pipeline-node" style="border-color: rgba(0, 255, 179, 0.4); padding: 18px; min-width: 170px;">
+                  <span class="pipeline-node-num" style="font-size: 0.85rem; color: var(--accent-teal);">Step 3</span>
+                  <span class="pipeline-node-title" style="font-size: 1.05rem;">㎡당 시세 Norm</span>
+                  <span class="pipeline-node-desc" style="font-size: 0.85rem; color: var(--text-main); font-weight: 600;">평형별 왜곡 보정</span>
+                </div>
+                <div class="pipeline-connector" style="color: var(--accent-navy); font-size: 1.5rem;">➔</div>
+                <div class="pipeline-node" style="border-color: rgba(0, 255, 102, 0.4); padding: 18px; min-width: 170px;">
+                  <span class="pipeline-node-num" style="font-size: 0.85rem;">Step 4</span>
+                  <span class="pipeline-node-title" style="font-size: 1.05rem;">비선형 연수 가공</span>
+                  <span class="pipeline-node-desc" style="font-size: 0.85rem; color: var(--text-main); font-weight: 600;">age, age² 변수 생성</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        title: "OLS 다중회귀분석: 3대 입지 엔진의 가격 영향력 성적표",
+        label: "Slide 8. OLS 실증 결과",
+        meta: "5:10 ~ 6:00",
+        content: `
+          <div class="slide-text-content" style="justify-content: center; gap: 15px;">
+            <p style="font-weight: 800; color: var(--accent-navy); font-size: 1.25rem;">OLS 회귀계수 결과: 주거지가 지닌 시간가치 실증</p>
+            <div class="math-formula" style="font-size: 1.1rem; padding: 10px 15px; margin: 5px 0;">
+              log(Price) &approx; 0.74&middot;log(Job) + 0.16&middot;log(School) - 0.06&middot;log(Transit)
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 5px; font-size: 1.05rem;">
+              <div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(0,255,102,0.15); padding-bottom: 6px;">
+                <span style="color: var(--accent-navy); font-weight: 800;">일자리 지수 (Job)</span>
+                <span style="font-weight: bold; color: var(--text-main);">+0.7360 (p &lt; 0.01) ★★★</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(0,240,255,0.15); padding-bottom: 6px;">
+                <span style="color: var(--accent-teal); font-weight: 800;">학군 지수 (School)</span>
+                <span style="font-weight: bold; color: var(--text-main);">+0.1617 (p &lt; 0.01) ★★★</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(0,255,102,0.15); padding-bottom: 6px;">
+                <span style="color: var(--text-muted); font-weight: 800;">교통 허브성 (Transit)</span>
+                <span style="font-weight: bold; color: var(--text-muted);">-0.0608 (일자리 통근지와 밀접 결합)</span>
+              </div>
+            </div>
+          </div>
+          <div class="slide-visual-content">
+            <canvas id="olsCoeffChart" style="max-height: 280px;"></canvas>
+          </div>
+        `
+      },
+      {
+        title: "모델 검증: 피처 제거 실험(Ablation Study)을 통한 입지 엔진 가치 검증",
+        label: "Slide 9. 피처 제거 실험",
+        meta: "6:00 ~ 6:50",
+        content: `
+          <div class="slide-text-content" style="justify-content: center; gap: 20px;">
+            <p style="font-weight: 800; color: var(--accent-navy); font-size: 1.3rem; text-align: center;">입지 엔진 탑재에 따른 모델 설명력 격차</p>
+            
+            <div class="metric-badge-large">
+              <span class="metric-badge-label">입지 엔진 기여도 (설명력 개선)</span>
+              <span class="metric-badge-value">+36.69%p</span>
+              <span style="font-size: 0.95rem; color: var(--accent-teal); font-weight: 800;">Model A (32.87%) ➔ Model B (69.56%)</span>
+            </div>
+          </div>
+          <div class="slide-visual-content">
+            <canvas id="ablationChart" style="max-height: 280px;"></canvas>
+          </div>
+        `
+      },
+      {
+        title: "GAM 분석: 맞벌이 부부의 주거 매수 타이밍과 비선형 인사이트",
+        label: "Slide 10. 비선형성 규명",
+        meta: "6:50 ~ 7:40",
+        content: `
+          <div class="slide-text-content" style="justify-content: center; gap: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <p style="font-weight: 800; color: var(--accent-navy); font-size: 1.3rem;">GAM 비선형 분석 결과</p>
+              <span style="font-size: 0.9rem; background: rgba(0, 255, 102, 0.15); color: var(--accent-navy); padding: 4px 8px; border-radius: 4px; font-weight: bold; border: 1px solid rgba(0, 255, 102, 0.3);">Test R²: 57.66%</span>
+            </div>
+            <div class="info-card" style="background: rgba(0, 255, 102, 0.04); border-color: rgba(0, 255, 102, 0.4); padding: 15px;">
+              <h4 style="font-size: 1.15rem; color: var(--accent-navy); margin-bottom: 2px;">📈 건물 노후화를 이기는 '재건축 반등 효과'</h4>
+              <p style="font-size: 0.95rem; color: var(--text-main); font-weight: 700; margin: 0; margin-top: 5px;">노후화 감가상각으로 하락하던 주택 가치는 25~30년 차에 U자형으로 반등하며, 이 반등 강도는 단지의 <b>일자리 접근성(Job Gravity)</b> 크기에 비례하여 결정됨.</p>
+            </div>
+            <div class="info-card" style="background: rgba(0, 255, 102, 0.04); border-color: rgba(0, 255, 102, 0.4); padding: 15px;">
+              <h4 style="font-size: 1.15rem; color: var(--accent-navy); margin-bottom: 2px;"><span style="color: #ccff00; margin-right: 5px;">⚠️</span> 통근 고통 50분의 '임계 붕괴 한계선'</h4>
+              <p style="font-size: 0.95rem; color: var(--text-main); font-weight: 700; margin: 0; margin-top: 5px;">30분 이내 통근 거리에서는 가치가 높게 지지되나, <b>소요시간 50분을 초과하는 순간</b> 통근 피로로 인한 주택 가치 하락 속도가 비선형적으로 급격히 증가함.</p>
+            </div>
+          </div>
+          <div class="slide-visual-content">
+            <canvas id="gamSplineChart" style="max-height: 280px;"></canvas>
+          </div>
+        `
+      },
+      {
+        title: "모델 확장: 예측력 극대화를 위한 LightGBM 머신러닝",
+        label: "Slide 11. 최종 예측기",
+        meta: "7:40 ~ 8:30",
+        content: `
+          <div class="slide-text-content" style="justify-content: center; gap: 15px;">
+            <p style="font-weight: 800; color: var(--accent-navy); font-size: 1.3rem;">LightGBM 예측 성능 및 변수 중요도</p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+              <div class="info-card" style="padding: 20px 15px; text-align: center; border-color: rgba(0,255,102,0.4);">
+                <span style="font-size: 0.95rem; color: var(--text-muted); font-weight: bold;">미래 예측력 Test R²</span>
+                <div style="font-size: 2.2rem; font-weight: 800; color: var(--accent-navy); margin-top: 5px; text-shadow: 0 0 10px rgba(0,255,102,0.3);">79.73%</div>
+                <span style="font-size: 0.85rem; color: var(--accent-teal); font-weight: bold; margin-top: 5px; display: block;">(GAM 대비 +22.07%p)</span>
+              </div>
+              <div class="info-card" style="padding: 20px 15px; text-align: center; border-color: rgba(0,240,255,0.4);">
+                <span style="font-size: 0.95rem; color: var(--text-muted); font-weight: bold;">시세 감정 오차 RMSE</span>
+                <div style="font-size: 2.2rem; font-weight: 800; color: var(--accent-teal); margin-top: 5px; text-shadow: 0 0 10px rgba(0,240,255,0.3);">0.2398</div>
+                <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: bold; margin-top: 5px; display: block;">(정밀 개별 세대 감정 가능)</span>
+              </div>
+            </div>
+            <div class="info-card" style="padding: 12px; border-color: rgba(0, 255, 102, 0.2); background: rgba(0,0,0,0.1); text-align: center; font-weight: 700; color: var(--text-main); font-size: 1.05rem;">
+              🏆 Gain 중요도 분석결과 일자리 지수(log_job_t) 압도적 1위 기록
+            </div>
+          </div>
+          <div class="slide-visual-content">
+            <canvas id="lgbImportanceChart" style="max-height: 280px; width: 100%;"></canvas>
+          </div>
+        `
+      },
+      {
+        title: "통계적 한계 극복: 데이터 과학으로 해결한 계량경제학적 딜레마",
+        label: "Slide 12. 한계 및 방어",
+        meta: "8:30 ~ 9:15",
+        fullWidth: true,
+        content: `
+          <div class="slide-text-content" style="grid-column: span 2; justify-content: center; gap: 15px;">
+            <p style="font-weight: 800; color: var(--accent-navy); text-align: center; font-size: 1.35rem; margin-bottom: 10px;">
+              공간 데이터 통계적 한계 극복 방어 설계
+            </p>
+            <div class="challenge-defense-container">
+              <div class="cd-row">
+                <div class="cd-card-challenge">
+                  <span class="cd-badge cd-badge-challenge">Challenge 1</span>
+                  <span class="cd-title">공간 다중공선성 (부호 왜곡)</span>
+                </div>
+                <div class="cd-card-defense" style="border-color: rgba(0, 255, 102, 0.4);">
+                  <span class="cd-badge cd-badge-defense">Defense 1</span>
+                  <span class="cd-title" style="color: var(--accent-navy);">2단계 잔차회귀(MDD) 모형 적용 (신호 보존)</span>
+                </div>
+              </div>
+              
+              <div class="cd-row">
+                <div class="cd-card-challenge">
+                  <span class="cd-badge cd-badge-challenge">Challenge 2</span>
+                  <span class="cd-title">공간 자기상관 (정보 잠식)</span>
+                </div>
+                <div class="cd-card-defense" style="border-color: rgba(0, 255, 102, 0.4);">
+                  <span class="cd-badge cd-badge-defense">Defense 2</span>
+                  <span class="cd-title" style="color: var(--accent-navy);">출발 거점 52개 역사 세분화 (미시적 공간 변이 3배 확보)</span>
+                </div>
+              </div>
+              
+              <div class="cd-row">
+                <div class="cd-card-challenge">
+                  <span class="cd-badge cd-badge-challenge">Challenge 3</span>
+                  <span class="cd-title">공간적 정보 누수 (과적합)</span>
+                </div>
+                <div class="cd-card-defense" style="border-color: rgba(0, 255, 102, 0.4);">
+                  <span class="cd-badge cd-badge-defense">Defense 3</span>
+                  <span class="cd-title" style="color: var(--accent-navy);">트리 깊이 제한(max_depth=6) 및 L1/L2 강력 규제 가중치</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        title: "실전 가이드: 맞벌이 부부의 내 집 마련을 위한 의사결정 전략",
+        label: "Slide 13. 바이어 가이드",
+        meta: "9:15 ~ 9:45",
+        fullWidth: true,
+        content: `
+          <div style="display: flex; flex-direction: column; gap: 20px; width: 100%; height: 100%; justify-content: center;">
+            <h3 style="font-size: 1.4rem; text-align: center; font-weight: 800; color: var(--text-main); margin-bottom: 10px;">데이터 과학이 제안하는 맞벌이 부부 아파트 매수 액션 플랜</h3>
+            <div class="cards-grid" style="gap: 25px;">
+              <div class="info-card" style="border: 1px solid rgba(0, 255, 102, 0.4); border-top: 5px solid var(--accent-navy); padding: 25px;">
+                <h3 style="color: var(--accent-navy); font-size: 1.25rem;">1. 가성비 역세권 선별</h3>
+                <p style="color: var(--text-main); font-weight: bold; font-size: 1.1rem; margin-top: 10px;">네임벨류 거품 걷어내기</p>
+                <p style="font-size: 0.95rem; line-height: 1.5; margin-top: 10px; color: var(--text-muted);">실제 입지 엔진 지수는 상급지와 대등하나 행정구역 브랜드 거품이 붙지 않은 저평가 틈새 단지 선별</p>
+              </div>
+              <div class="info-card" style="border: 1px solid rgba(0, 255, 179, 0.4); border-top: 5px solid var(--accent-teal); padding: 25px;">
+                <h3 style="color: var(--accent-teal); font-size: 1.25rem;">2. 50분 통근 임계 준수</h3>
+                <p style="color: var(--text-main); font-weight: bold; font-size: 1.1rem; margin-top: 10px;">삶의 질 & 가격 하락 한계선</p>
+                <p style="font-size: 0.95rem; line-height: 1.5; margin-top: 10px; color: var(--text-muted);">부부의 출퇴근 소요시간 합산 가치가 비선형 임계 마찰선인 50분을 넘지 않는 매칭 매물 최우선 고려</p>
+              </div>
+              <div class="info-card" style="border: 1px solid rgba(0, 255, 102, 0.4); border-top: 5px solid var(--accent-green); padding: 25px;">
+                <h3 style="color: var(--accent-green); font-size: 1.25rem;">3. 하방 안전판 검증</h3>
+                <p style="color: var(--text-main); font-weight: bold; font-size: 1.1rem; margin-top: 10px;">재건축 반등 동력 확보</p>
+                <p style="font-size: 0.95rem; line-height: 1.5; margin-top: 10px; color: var(--text-muted);">구축 매물 고려 시, 노후도 감가상각 완료 후 가격 반등 에너지를 주는 일자리 중력(Job Gravity) 지지선 확인</p>
+              </div>
+            </div>
+            <div style="text-align: center; margin-top: 15px;">
+              <a href="map_dashboard.html" target="_blank" style="display: inline-block; padding: 12px 28px; background: rgba(0, 255, 102, 0.1); border: 1.5px solid var(--accent-navy); color: var(--accent-navy); text-decoration: none; border-radius: 8px; font-weight: 800; font-size: 1.15rem; box-shadow: 0 0 15px rgba(0, 255, 102, 0.15); transition: all 0.3s;" onmouseover="this.style.background='rgba(0, 255, 102, 0.2)'; this.style.boxShadow='0 0 20px rgba(0, 255, 102, 0.4)'" onmouseout="this.style.background='rgba(0, 255, 102, 0.1)'; this.style.boxShadow='0 0 15px rgba(0, 255, 102, 0.15)'">
+                🗺️ 맞벌이 부부 입지 시뮬레이터 실행하기 ➔
+              </a>
+            </div>
+          </div>
+        `
+      },
+      {
+        title: "결론: 수도권 집값의 본질은 결국 '시간의 연결성'이다",
+        label: "Slide 14. 결론",
+        meta: "9:45 ~ 10:15",
+        fullWidth: true,
+        content: `
+          <div class="title-slide" style="gap: 20px;">
+            <p class="slide-label" style="color: var(--accent-teal); font-weight: 800; font-family: var(--font-outfit); font-size: 1.1rem;">Conclusion</p>
+            <h1 style="font-size: 2.5rem; margin-bottom: 5px;">"수도권 집값의 본질은 시간의 연결성"</h1>
+            <div class="divider" style="background: linear-gradient(90deg, var(--accent-teal), var(--accent-navy)); width: 150px; height: 5px;"></div>
+            
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; width: 100%; max-width: 950px; margin-top: 15px;">
+              <div class="info-card" style="text-align: center; border-color: rgba(0,255,102,0.3); border-bottom: 5px solid var(--accent-navy); padding: 20px 10px;">
+                <h4 style="font-size: 1.2rem; color: var(--accent-navy);">맞벌이 페르소나</h4>
+                <p style="font-size: 0.95rem; color: var(--text-main); font-weight: bold; margin-top: 10px;">통근+교육 요구 결합</p>
+              </div>
+              <div class="info-card" style="text-align: center; border-color: rgba(0,255,102,0.3); border-bottom: 5px solid var(--accent-navy); padding: 20px 10px;">
+                <h4 style="font-size: 1.2rem; color: var(--accent-navy);">인과 검증 (OLS)</h4>
+                <p style="font-size: 0.95rem; color: var(--text-main); font-weight: bold; margin-top: 10px;">일자리 중심 가격 규명</p>
+              </div>
+              <div class="info-card" style="text-align: center; border-color: rgba(0,255,102,0.3); border-bottom: 5px solid var(--accent-navy); padding: 20px 10px;">
+                <h4 style="font-size: 1.2rem; color: var(--accent-navy);">임계 확인 (GAM)</h4>
+                <p style="font-size: 0.95rem; color: var(--text-main); font-weight: bold; margin-top: 10px;">50분 통근 마찰선 발견</p>
+              </div>
+              <div class="info-card" style="text-align: center; border-color: rgba(0,255,179,0.3); border-bottom: 5px solid var(--accent-teal); padding: 20px 10px;">
+                <h4 style="font-size: 1.2rem; color: var(--accent-teal);">고정밀 예측 (LGB)</h4>
+                <p style="font-size: 0.95rem; color: var(--text-main); font-weight: bold; margin-top: 10px;">Test R² 79.73% 예측</p>
+              </div>
+            </div>
+            
+            <p style="color: var(--accent-teal); font-weight: 800; max-width: 850px; font-size: 1.25rem; margin-top: 20px; text-align: center; text-shadow: 0 0 10px rgba(0,255,179,0.4);">
+              입지 엔진을 통한 시간 가치의 정량화 ➔ 맞벌이 부부의 상승 동력 및 하방 안전판 실증
+            </p>
+          </div>
+        `
+      }
+    ];
+
+    // State variables
+    let currentSlide = 0;
+    const totalSlides = slideData.length;
+    let charts = {}; // Object to store chart instances
+
+    // DOM Elements
+    const slideDeck = document.getElementById('slideDeck');
+    const slideList = document.getElementById('slideList');
+    const progressBar = document.getElementById('progressBar');
+    const currentCounter = document.getElementById('currentCounter');
+    const totalCounter = document.getElementById('totalCounter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    // Initialize UI
+    function init() {
+      totalCounter.textContent = totalSlides;
+      
+      // Build Slides & Sidebar Navigation
+      slideData.forEach((slide, index) => {
+        // Build Sidebar Item
+        const li = document.createElement('li');
+        li.id = `nav-item-${index}`;
+        li.innerHTML = `<span class="num">${index + 1}</span> ${slide.title}`;
+        li.addEventListener('click', () => goToSlide(index));
+        slideList.appendChild(li);
+
+        // Build Slide Div
+        const slideDiv = document.createElement('div');
+        slideDiv.className = `slide ${index === 0 ? 'active' : ''}`;
+        slideDiv.id = `slide-${index}`;
+        
+        slideDiv.innerHTML = `
+          <div class="slide-header">
+            <h1><span class="slide-label">${slide.label}</span>${slide.title}</h1>
+            <div class="slide-meta">${slide.meta}</div>
+          </div>
+          <div class="slide-body ${slide.fullWidth ? 'full-width' : ''}">
+            ${slide.content}
+          </div>
+        `;
+        slideDeck.appendChild(slideDiv);
+      });
+
+      updateUI();
+      setupEventListeners();
+    }
+
+    // Go to slide by index
+    function goToSlide(index) {
+      if (index < 0 || index >= totalSlides) return;
+      
+      // Remove active from current slide and nav
+      document.getElementById(`slide-${currentSlide}`).classList.remove('active');
+      document.getElementById(`nav-item-${currentSlide}`).classList.remove('active');
+      
+      // Set new active slide
+      currentSlide = index;
+      document.getElementById(`slide-${currentSlide}`).classList.add('active');
+      document.getElementById(`nav-item-${currentSlide}`).classList.add('active');
+
+      // Scroll sidebar item into view
+      document.getElementById(`nav-item-${currentSlide}`).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      updateUI();
+      initializeSlideChart(currentSlide);
+    }
+
+    // Update Progress and Counter
+    function updateUI() {
+      currentCounter.textContent = currentSlide + 1;
+      const progressPercent = ((currentSlide + 1) / totalSlides) * 100;
+      progressBar.style.width = `${progressPercent}%`;
+    }
+
+    // Chart Initializers per Slide
+    function initializeSlideChart(index) {
+      // Slide 8: OLS Coefficients
+      if (index === 7 && !charts['olsCoeffChart']) {
+        const ctx = document.getElementById('olsCoeffChart').getContext('2d');
+        charts['olsCoeffChart'] = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['일자리 지수 (Job_T)', '학군 지수 (School)', '교통허브 지수 (Transit)'],
+            datasets: [{
+              label: 'OLS 회귀 계수 (Coefficient)',
+              data: [0.7360, 0.1617, -0.0608],
+              backgroundColor: [
+                'rgba(0, 255, 102, 0.85)', // Vibrant Neon Green
+                'rgba(0, 255, 102, 0.55)', // Medium Neon Green
+                'rgba(0, 255, 102, 0.25)'  // Muted Neon Green (Transit)
+              ],
+              borderColor: [
+                'rgb(0, 255, 102)',
+                'rgba(0, 255, 102, 0.8)',
+                'rgba(0, 255, 102, 0.4)'
+              ],
+              borderWidth: 2,
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: function(context) {
+                    return ` 계수: ${context.raw > 0 ? '+' : ''}${context.raw} (p < 0.01)`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { color: 'rgba(0, 255, 102, 0.1)' },
+                ticks: { color: '#ffffff', font: { size: 12 } }
+              },
+              y: {
+                grid: { display: false },
+                ticks: { color: '#ffffff', font: { weight: 'bold', size: 12 } }
+              }
+            }
+          }
+        });
+      }
+
+      // Slide 9: Ablation Study
+      if (index === 8 && !charts['ablationChart']) {
+        const ctx = document.getElementById('ablationChart').getContext('2d');
+        charts['ablationChart'] = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['Model A (물리 변수 단독)', 'Model B (물리 + 3대 입지 엔진)'],
+            datasets: [{
+              label: 'Test R² (%)',
+              data: [32.87, 69.56],
+              backgroundColor: [
+                'rgba(255, 255, 255, 0.15)', // Muted White/Gray
+                'rgba(0, 255, 102, 0.85)'   // Accent Neon Green
+              ],
+              borderColor: [
+                'rgba(255, 255, 255, 0.4)',
+                'rgb(0, 255, 102)'
+              ],
+              borderWidth: 2,
+              borderRadius: 6,
+              barPercentage: 0.5
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: function(context) {
+                    return ` 설명력 R²: ${context.raw}%`;
+                  }
+                }
+              }
+            },
+            scales: {
+              y: {
+                grid: { color: 'rgba(0, 255, 102, 0.1)' },
+                ticks: { color: '#ffffff', font: { size: 12 } },
+                max: 100
+              },
+              x: {
+                grid: { display: false },
+                ticks: { color: '#ffffff', font: { weight: 'bold', size: 12 } }
+              }
+            }
+          }
+        });
+      }
+
+      // Slide 10: GAM U-shape Spline
+      if (index === 9 && !charts['gamSplineChart']) {
+        const ctx = document.getElementById('gamSplineChart').getContext('2d');
+        const ages = Array.from({length: 41}, (_, i) => i);
+        const priceEffects = ages.map(age => 0.0009 * (age * age) - 0.038 * age);
+        
+        charts['gamSplineChart'] = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: ages,
+            datasets: [{
+              label: '노후도 경과에 따른 한계 가격 변동 (Partial Effect)',
+              data: priceEffects,
+              borderColor: 'rgb(0, 255, 102)', // Neon Green
+              backgroundColor: 'rgba(0, 255, 102, 0.15)',
+              fill: true,
+              tension: 0.4,
+              borderWidth: 3,
+              pointRadius: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                intersect: false,
+                callbacks: {
+                  title: function(context) {
+                    return `아파트 연식: ${context[0].label}년 차`;
+                  },
+                  label: function(context) {
+                    return ` 시세 미치는 순효과: ${context.raw.toFixed(4)}`;
+                  }
+                }
+              }
+            },
+            scales: {
+              y: {
+                grid: { color: 'rgba(0, 255, 102, 0.1)' },
+                ticks: { color: '#ffffff', font: { size: 12 } }
+              },
+              x: {
+                grid: { color: 'rgba(0, 255, 102, 0.05)' },
+                ticks: { 
+                  color: '#ffffff',
+                  font: { size: 12 },
+                  callback: function(val, index) {
+                    return index % 10 === 0 ? `${index}년` : '';
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // Slide 11: LightGBM expansion
+      if (index === 10 && !charts['lgbImportanceChart']) {
+        const ctx = document.getElementById('lgbImportanceChart').getContext('2d');
+        charts['lgbImportanceChart'] = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['일자리 지수 (log_job_t)', '거래 시점 (deal_time)', '학군 지수 (log_school)', '교통 지수 (log_transit)', '연식 (age)', '면적 (area_m2)'],
+            datasets: [{
+              label: 'Feature Importance (Gain)',
+              data: [941809, 594056, 376048, 261476, 172973, 99078],
+              backgroundColor: 'rgba(0, 255, 102, 0.8)',
+              borderColor: 'rgb(0, 255, 102)',
+              borderWidth: 2,
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: function(context) {
+                    return ` Gain 중요도: ${context.raw.toLocaleString()}`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { color: 'rgba(0, 255, 102, 0.1)' },
+                ticks: { color: '#ffffff', font: { size: 12 } }
+              },
+              y: {
+                grid: { display: false },
+                ticks: { color: '#ffffff', font: { weight: 'bold', size: 12 } }
+              }
+            }
+          }
+        });
+      }
+
+      // Slide 6 Timeline Interactions
+      if (index === 5) {
+        setupTimelineInteractions();
+      }
+    }
+
+    // Timeline clicks setup (Slide 6)
+    function setupTimelineInteractions() {
+      const nodes = document.querySelectorAll('.timeline-node');
+      const details = document.getElementById('timelineDetails');
+      
+      const timelineData = {
+        "1": {
+          title: "신분당선 광교/남부 연장선 미개통 패널티",
+          date: "2016년 1월 개통",
+          desc: "2016년 1월 이전 거래의 경우, 신분당선 미금역 연장선이 없었기 때문에 미금역 출발 거점의 물리적 시간 오차를 보정합니다.<br>- <strong>GBD_T(강남): +25.0분 추가 패널티 적용</strong><br>- <strong>CBD_T(도심): +15.0분 추가 패널티 적용</strong>"
+        },
+        "2": {
+          title: "서해선 소사~원시 구간 미개통 패널티",
+          date: "2018년 6월 개통",
+          desc: "2018년 6월 이전 거래의 경우, 서해선 전철이 없었기 때문에 시흥시 및 안산 단원/상록 등 경기 서남부 지역 출발역의 대중교통 가치를 보정합니다.<br>- <strong>YBD_T(여의도): +20.0분 추가 패널티 적용</strong>"
+        },
+        "3": {
+          title: "9호선 3단계 삼전~보훈병원 미개통 패널티",
+          date: "2018년 12월 개통",
+          desc: "2018년 12월 이전 거래의 경우, 9호선 3단계 연장이 미완성 상태였습니다. 따라서 송파_가락 및 송파_문정 권역 거주자들의 통근시간을 소급합니다.<br>- <strong>YBD_T(여의도): +15.0분 추가 패널티 적용</strong><br>- <strong>GBD_T(강남): +10.0분 추가 패널티 적용</strong>"
+        },
+        "4": {
+          title: "신분당선 강남~신사 미개통 패널티",
+          date: "2022년 5월 개통",
+          desc: "2022년 5월 이전 거래의 경우, 신분당선 신사 연장선이 미완성이었습니다. 판교/분당 테크노밸리 거점의 강북 통근 환경을 실질적으로 반영합니다.<br>- <strong>CBD_T(도심): +12.0분 추가 패널티 적용</strong>"
+        }
+      };
+
+      nodes.forEach(node => {
+        node.addEventListener('click', function() {
+          nodes.forEach(n => n.classList.remove('active'));
+          this.classList.add('active');
+          
+          const id = this.getAttribute('data-id');
+          const data = timelineData[id];
+          details.innerHTML = `
+            <h4>${data.title} <span class="date">${data.date}</span></h4>
+            <p>${data.desc}</p>
+          `;
+        });
+      });
+    }
+
+    // Set Event Listeners
+    function setupEventListeners() {
+      // Nav buttons
+      prevBtn.addEventListener('click', () => goToSlide(currentSlide - 1));
+      nextBtn.addEventListener('click', () => goToSlide(currentSlide + 1));
+
+      // Key nav
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+          goToSlide(currentSlide + 1);
+          e.preventDefault();
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          goToSlide(currentSlide - 1);
+          e.preventDefault();
+        }
+      });
+    }
+
+    // Sidebar toggle logic
+    const sidebar = document.querySelector('.sidebar');
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    
+    function toggleSidebar() {
+      sidebar.classList.toggle('collapsed');
+      if (sidebar.classList.contains('collapsed')) {
+        sidebarToggle.innerHTML = '➔'; // Pointing right when collapsed
+        sidebarToggle.title = '목차 펼치기 (Tab)';
+      } else {
+        sidebarToggle.innerHTML = '☰'; // Menu icon when expanded
+        sidebarToggle.title = '목차 접기 (Tab)';
+      }
+    }
+    
+    sidebarToggle.addEventListener('click', toggleSidebar);
+    
+    // Key listener for Tab to toggle sidebar
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        toggleSidebar();
+        e.preventDefault();
+      }
+    });
+
+    // Run Initialization
+    window.onload = function() {
+      init();
+      goToSlide(0);
+    };
+  </script>
+</body>
+</html>

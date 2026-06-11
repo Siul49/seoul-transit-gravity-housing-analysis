@@ -1,0 +1,83 @@
+==================================================
+    수도권 3대 입지 엔진 OLS 회귀분석 최종 결과 보고서
+==================================================
+
+### Model 1 (직주 단독) ###
+Formula: log_price ~ log_job_t + area_m2 + floor + age + np.square(age) + is_major_brand + C(deal_ym)
+R-squared: 0.631140 | Adj. R-squared: 0.631119
+AIC: 1730172.24 | BIC: 1732003.45
+Coefficients:
+  Intercept           : Coef =   -1.2675 (p-value = 0.0000e+00)
+  log_job_t           : Coef =   +0.9927 (p-value = 0.0000e+00)
+  area_m2             : Coef =   -0.0021 (p-value = 0.0000e+00)
+  floor               : Coef =   +0.0087 (p-value = 0.0000e+00)
+  age                 : Coef =   -0.0341 (p-value = 0.0000e+00)
+  np.square(age)      : Coef =   +0.0008 (p-value = 0.0000e+00)
+  is_major_brand      : Coef =   +0.1619 (p-value = 0.0000e+00)
+
+================================================================================
+
+### Model 2 (학군 단독) ###
+Formula: log_price ~ log_school + area_m2 + floor + age + np.square(age) + is_major_brand + C(deal_ym)
+R-squared: 0.553416 | Adj. R-squared: 0.553390
+AIC: 2201070.57 | BIC: 2202901.79
+Coefficients:
+  Intercept           : Coef =   +3.2128 (p-value = 0.0000e+00)
+  log_school          : Coef =   +0.7635 (p-value = 0.0000e+00)
+  area_m2             : Coef =   -0.0013 (p-value = 0.0000e+00)
+  floor               : Coef =   +0.0086 (p-value = 0.0000e+00)
+  age                 : Coef =   -0.0372 (p-value = 0.0000e+00)
+  np.square(age)      : Coef =   +0.0008 (p-value = 0.0000e+00)
+  is_major_brand      : Coef =   +0.1850 (p-value = 0.0000e+00)
+
+================================================================================
+
+### Model 3 (교통 단독) ###
+Formula: log_price ~ log_transit + area_m2 + floor + age + np.square(age) + is_major_brand + C(deal_ym)
+R-squared: 0.535054 | Adj. R-squared: 0.535027
+AIC: 2300303.12 | BIC: 2302134.33
+Coefficients:
+  Intercept           : Coef =   +6.8774 (p-value = 0.0000e+00)
+  log_transit         : Coef =   +0.6708 (p-value = 0.0000e+00)
+  area_m2             : Coef =   -0.0012 (p-value = 0.0000e+00)
+  floor               : Coef =   +0.0085 (p-value = 0.0000e+00)
+  age                 : Coef =   -0.0355 (p-value = 0.0000e+00)
+  np.square(age)      : Coef =   +0.0009 (p-value = 0.0000e+00)
+  is_major_brand      : Coef =   +0.1745 (p-value = 0.0000e+00)
+
+================================================================================
+
+### Model 4 (통합 대중교통) ###
+Formula: log_price ~ log_job_t + log_school + log_transit + area_m2 + floor + age + np.square(age) + is_major_brand + C(deal_ym)
+R-squared: 0.647116 | Adj. R-squared: 0.647096
+AIC: 1621132.59 | BIC: 1622989.24
+Coefficients:
+  Intercept           : Coef =   +0.1617 (p-value = 7.6169e-68)
+  log_job_t           : Coef =   +0.6799 (p-value = 0.0000e+00)
+  log_school          : Coef =   +0.2570 (p-value = 0.0000e+00)
+  log_transit         : Coef =   +0.0811 (p-value = 0.0000e+00)
+  area_m2             : Coef =   -0.0019 (p-value = 0.0000e+00)
+  floor               : Coef =   +0.0086 (p-value = 0.0000e+00)
+  age                 : Coef =   -0.0348 (p-value = 0.0000e+00)
+  np.square(age)      : Coef =   +0.0008 (p-value = 0.0000e+00)
+  is_major_brand      : Coef =   +0.1557 (p-value = 0.0000e+00)
+
+================================================================================
+
+### Model 5 (통합 자가용) ###
+Formula: log_price ~ log_job_c + log_school + log_transit + area_m2 + floor + age + np.square(age) + is_major_brand + C(deal_ym)
+R-squared: 0.643652 | Adj. R-squared: 0.643631
+AIC: 1645194.04 | BIC: 1647050.69
+Coefficients:
+  Intercept           : Coef =   +0.0853 (p-value = 3.7219e-18)
+  log_job_c           : Coef =   +0.6399 (p-value = 0.0000e+00)
+  log_school          : Coef =   +0.3541 (p-value = 0.0000e+00)
+  log_transit         : Coef =   +0.1458 (p-value = 0.0000e+00)
+  area_m2             : Coef =   -0.0019 (p-value = 0.0000e+00)
+  floor               : Coef =   +0.0086 (p-value = 0.0000e+00)
+  age                 : Coef =   -0.0356 (p-value = 0.0000e+00)
+  np.square(age)      : Coef =   +0.0008 (p-value = 0.0000e+00)
+  is_major_brand      : Coef =   +0.1470 (p-value = 0.0000e+00)
+
+================================================================================
+

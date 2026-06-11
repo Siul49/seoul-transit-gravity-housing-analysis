@@ -1,0 +1,34 @@
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:         residual_price   R-squared:                       0.188
+Model:                            OLS   Adj. R-squared:                  0.188
+Method:                 Least Squares   F-statistic:                 2.245e+04
+Date:                Fri, 05 Jun 2026   Prob (F-statistic):               0.00
+Time:                        20:48:43   Log-Likelihood:                -21818.
+No. Observations:              773718   AIC:                         4.365e+04
+Df Residuals:                  773709   BIC:                         4.376e+04
+Df Model:                           8                                         
+Covariance Type:            nonrobust                                         
+==================================================================================
+                     coef    std err          t      P>|t|      [0.025      0.975]
+----------------------------------------------------------------------------------
+Intercept          0.1675      0.008     22.082      0.000       0.153       0.182
+log_job_t          0.0180      0.001     18.594      0.000       0.016       0.020
+log_school         0.0010      0.000      2.499      0.012       0.000       0.002
+log_transit       -0.0146      0.001    -24.175      0.000      -0.016      -0.013
+area_m2           -0.0020   9.63e-06   -211.582      0.000      -0.002      -0.002
+floor              0.0062   4.51e-05    137.437      0.000       0.006       0.006
+age               -0.0282      0.000   -258.907      0.000      -0.028      -0.028
+np.square(age)     0.0007   2.55e-06    256.403      0.000       0.001       0.001
+is_major_brand     0.1258      0.001    137.325      0.000       0.124       0.128
+==============================================================================
+Omnibus:                    21291.939   Durbin-Watson:                   1.292
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):            31957.045
+Skew:                          -0.286   Prob(JB):                         0.00
+Kurtosis:                       3.815   Cond. No.                     1.74e+04
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+[2] The condition number is large, 1.74e+04. This might indicate that there are
+strong multicollinearity or other numerical problems.

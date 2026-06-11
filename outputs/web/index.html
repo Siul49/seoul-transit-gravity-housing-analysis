@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>수도권 상급지 이동 EDA 프로세스 트래커</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --ink: #142033;
+      --muted: #5d6878;
+      --line: #d9e0ea;
+      --teal: #0f766e;
+      --blue: #2563eb;
+      --amber: #c76b16;
+      --rose: #be3455;
+      --shadow: 0 12px 34px rgba(20, 32, 51, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      letter-spacing: 0;
+    }
+
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: Consolas, "SFMono-Regular", monospace;
+      font-size: 0.92em;
+      background: #eef3f8;
+      border: 1px solid #d9e4ef;
+      padding: 0.08rem 0.32rem;
+      border-radius: 5px;
+      word-break: break-word;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      background: #121a28;
+      color: #f4f7fb;
+      padding: 24px 18px;
+      border-right: 1px solid #263143;
+    }
+
+    .brand {
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.45;
+      margin-bottom: 20px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 6px;
+      margin: 18px 0 28px;
+    }
+
+    .nav a {
+      color: #dce6f4;
+      padding: 10px 11px;
+      border-radius: 7px;
+      font-size: 0.92rem;
+    }
+
+    .nav a:hover {
+      background: #1e2a3c;
+      text-decoration: none;
+    }
+
+    .side-note {
+      color: #aebbd0;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      border-top: 1px solid #2a3548;
+      padding-top: 16px;
+    }
+
+    main {
+      min-width: 0;
+      padding: 28px clamp(18px, 4vw, 48px) 56px;
+    }
+
+    section {
+      margin: 0 0 42px;
+      scroll-margin-top: 28px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 3vw, 3.1rem);
+      line-height: 1.12;
+      margin: 0 0 12px;
+    }
+
+    h2 {
+      font-size: clamp(1.25rem, 2vw, 1.72rem);
+      line-height: 1.25;
+      margin: 0 0 12px;
+    }
+
+    h3 {
+      font-size: 1.04rem;
+      line-height: 1.35;
+      margin: 0 0 8px;
+    }
+
+    p {
+      color: var(--muted);
+      line-height: 1.7;
+      margin: 0 0 12px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--teal);
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0;
+      margin-bottom: 8px;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 8px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      box-shadow: 0 1px 0 rgba(20, 32, 51, 0.04);
+    }
+
+    .btn.active,
+    .btn:hover {
+      border-color: #9fc7bf;
+      background: #e8f5f2;
+      text-decoration: none;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .metric {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      min-height: 110px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: clamp(1.45rem, 2.6vw, 2.25rem);
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: clamp(16px, 2vw, 22px);
+      box-shadow: var(--shadow);
+    }
+
+    .panel + .panel { margin-top: 14px; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(300px, 0.92fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .source-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(220px, 1fr));
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .source-item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      min-width: 220px;
+    }
+
+    .source-item p { font-size: 0.9rem; }
+    .source-item dl {
+      margin: 12px 0;
+      display: grid;
+      gap: 6px;
+      font-size: 0.84rem;
+    }
+    .source-item dt {
+      color: var(--ink);
+      font-weight: 800;
+    }
+    .source-item dd {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 10px 9px;
+      text-align: left;
+      vertical-align: top;
+      line-height: 1.45;
+    }
+
+    th {
+      color: #334155;
+      background: #f0f4f8;
+      font-weight: 800;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .table-scroll {
+      max-height: 440px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(150px, 1fr));
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .step {
+      min-width: 150px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--teal);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .step:nth-child(2n) { border-top-color: var(--blue); }
+    .step:nth-child(3n) { border-top-color: var(--amber); }
+    .step strong {
+      display: block;
+      font-size: 0.92rem;
+      margin-bottom: 7px;
+    }
+    .step span {
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .rule-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .rule-list li {
+      border-left: 4px solid #9fc7bf;
+      background: #f8fbfd;
+      padding: 12px 14px;
+      border-radius: 0 8px 8px 0;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .question-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .question {
+      background: #fbfcfe;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .question b {
+      display: block;
+      margin-bottom: 7px;
+    }
+
+    .question span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.87rem;
+      line-height: 1.55;
+    }
+
+    .gallery-layout {
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .chart-list {
+      display: grid;
+      gap: 8px;
+      max-height: 650px;
+      overflow: auto;
+    }
+
+    .chart-pick {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 11px;
+      cursor: pointer;
+    }
+
+    .chart-pick.active {
+      outline: 2px solid #9fc7bf;
+      background: #f0faf7;
+    }
+
+    .chart-pick small {
+      display: block;
+      color: var(--teal);
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .chart-pick span {
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.42;
+    }
+
+    .chart-view img,
+    .contact img {
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: white;
+    }
+
+    .score-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(310px, 0.7fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .search {
+      width: 100%;
+      min-height: 40px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      font: inherit;
+      margin: 0 0 10px;
+    }
+
+    .ranking-table tbody tr {
+      cursor: pointer;
+    }
+
+    .ranking-table tbody tr:hover {
+      background: #f0faf7;
+    }
+
+    .score-bars {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .score-bar {
+      display: grid;
+      gap: 5px;
+    }
+
+    .score-bar .label {
+      display: flex;
+      justify-content: space-between;
+      color: #334155;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #e6ecf3;
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal), var(--blue));
+      border-radius: inherit;
+    }
+
+    .fact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .fact {
+      background: #f8fbfd;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .fact b {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .fact span {
+      font-weight: 800;
+    }
+
+    .callout {
+      border-left: 5px solid var(--amber);
+      background: #fff8ed;
+      color: #57381a;
+      padding: 14px 16px;
+      border-radius: 0 8px 8px 0;
+      line-height: 1.65;
+    }
+
+    .link-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .link-list a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: #eef3f8;
+      border: 1px solid #d9e4ef;
+      color: #1f3b63;
+      font-weight: 800;
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 1120px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+      }
+      .nav {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col,
+      .gallery-layout,
+      .score-layout { grid-template-columns: 1fr; }
+      .question-grid,
+      .three-col { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      main { padding: 20px 14px 42px; }
+      .topbar { display: grid; }
+      .summary-grid { grid-template-columns: 1fr; }
+      .nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .fact-grid { grid-template-columns: 1fr; }
+      .metric { min-height: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">수도권 상급지 이동<br>EDA 프로세스 트래커</div>
+      <nav class="nav" aria-label="페이지 목차">
+        <a href="#overview">요약</a>
+        <a href="#sources">출처</a>
+        <a href="#pipeline">처리 흐름</a>
+        <a href="#preprocess">전처리</a>
+        <a href="#eda">EDA 질문</a>
+        <a href="#charts">도표</a>
+        <a href="#scores">점수화</a>
+        <a href="#handoff">산출물</a>
+      </nav>
+      <p class="side-note">생성일: 2026-05-28<br>현재 checkout의 로컬 자료만 사용했습니다. 표와 그래프는 `outputs/eda`와 `outputs/share_package`의 산출물을 기준으로 합니다.</p>
+    </aside>
+
+    <main>
+      <section id="overview">
+        <div class="topbar">
+          <div>
+            <span class="eyebrow">Audit dashboard</span>
+            <h1>출처부터 EDA 결론까지 한 화면에서 역추적</h1>
+            <p>이 페이지는 자료 수집, 검증, 전처리, EDA 질문, 최종 점수화가 어떻게 연결되는지 확인하기 위한 웹 추적판입니다. 결론 자체보다 “왜 그 결론이 나왔는가”를 확인하는 데 맞췄습니다.</p>
+          </div>
+          <div class="button-row">
+            <a class="btn" href="../../docs/data_collection_log.md">수집 로그</a>
+            <a class="btn" href="../../03_EDA_수행_계획.md">EDA 계획</a>
+            <a class="btn" href="../../scripts/run_eda_report.py">분석 스크립트</a>
+          </div>
+        </div>
+
+        <div class="summary-grid">
+          <div class="metric"><strong>2,472,090</strong><span>실거래가 공식 check count 합계</span></div>
+          <div class="metric"><strong>22</strong><span>서울·경기 연도별 실거래가 CSV</span></div>
+          <div class="metric"><strong>17 + 5</strong><span>기본 후보 + 교통 후보</span></div>
+          <div class="metric"><strong>132</strong><span>월별 가격지수 기간 수</span></div>
+          <div class="metric"><strong>13</strong><span>EDA 검토 도표</span></div>
+        </div>
+
+        <div class="panel">
+          <h2>현재 결론의 가장 앞줄</h2>
+          <p>현재 점수화 기준에서 1위는 <b>마포구</b>, 최종 점수는 <b>65.1점</b>입니다. 이 점수는 가격 진입 가능성, 상승력, 하락 방어, 회복 속도, 상급지 연동성, 거래 안정성, 교통 점수를 단순 평균한 결과입니다.</p>
+          <div class="callout">주의: 이 순위는 투자 권유가 아니라 과거 실거래가 기반 EDA 지표의 조합입니다. 예정 교통망과 교육 proxy는 현재 접근성과 분리해 해석해야 합니다.</div>
+        </div>
+      </section>
+
+      <section id="sources">
+        <span class="eyebrow">1. Provenance</span>
+        <h2>어떤 자료들이 있는가</h2>
+        <p>원자료는 실거래가, 행정코드, 가격지수 참고, 교통, 교육서비스업 proxy로 나뉩니다. 아래 카드는 각 자료가 어디에서 왔고 이번 EDA에서 어떤 역할을 했는지 보여줍니다.</p>
+        <div class="source-grid">
+        <article class="source-item">
+          <div>
+            <span class="eyebrow">국토교통부 실거래가공개시스템 / 공공데이터포털</span>
+            <h3>아파트 매매 실거래가</h3>
+          </div>
+          <p>2015~2025년 서울·경기 후보지 거래량, ㎡당 가격, 월별 중앙값, 가격지수 계산</p>
+          <dl>
+            <dt>Local evidence</dt><dd><code>data/raw/real_transaction/molit_apt_trade_*_*.csv</code></dd>
+            <dt>Audit note</dt><dd>collection_manifest.csv의 expected_trade_count와 non_empty_lines로 연도·권역별 수집 상태 확인</dd>
+          </dl>
+          <a href="https://rt.molit.go.kr/" target="_blank" rel="noreferrer">공식 출처 열기</a>
+        </article>
+        
+
+        <article class="source-item">
+          <div>
+            <span class="eyebrow">국토교통부 실거래가공개시스템</span>
+            <h3>법정동·시군구 코드</h3>
+          </div>
+          <p>서울·경기 권역과 후보 시군구 단위 매칭 기준</p>
+          <dl>
+            <dt>Local evidence</dt><dd><code>data/raw/admin/molit_sido.json, data/raw/admin/molit_sgg_*.json</code></dd>
+            <dt>Audit note</dt><dd>candidate_regions.csv의 sgg_code와 후보 지역명 검증에 사용</dd>
+          </dl>
+          <a href="https://rt.molit.go.kr/" target="_blank" rel="noreferrer">공식 출처 열기</a>
+        </article>
+        
+
+        <article class="source-item">
+          <div>
+            <span class="eyebrow">한국부동산원 R-ONE / 공공데이터포털</span>
+            <h3>가격지수·방법론 참고</h3>
+          </div>
+          <p>실거래 기반 자체 가격지수의 해석 기준과 발표 문맥 보강</p>
+          <dl>
+            <dt>Local evidence</dt><dd><code>data/raw/price_index/*.html</code></dd>
+            <dt>Audit note</dt><dd>원자료 자체 계산값과 공식 지수의 성격을 분리해 표현</dd>
+          </dl>
+          <a href="https://www.reb.or.kr/reb/cm/cntnts/cntntsView.do?cntntsId=1193&amp;mi=10337&amp;statId=S231520283" target="_blank" rel="noreferrer">공식 출처 열기</a>
+        </article>
+        
+
+        <article class="source-item">
+          <div>
+            <span class="eyebrow">레일포털 / 서울 열린데이터광장</span>
+            <h3>도시철도 역사·좌표</h3>
+          </div>
+          <p>교통 후보군의 대표역·노선 수와 transport_score 산출</p>
+          <dl>
+            <dt>Local evidence</dt><dd><code>data/raw/transport/*, data/processed/transport_station_line_counts.csv</code></dd>
+            <dt>Audit note</dt><dd>현재 노선과 예정 노선을 분리해 해석</dd>
+          </dl>
+          <a href="https://data.kric.go.kr/rips/M_01_01/detail.do?id=32" target="_blank" rel="noreferrer">공식 출처 열기</a>
+        </article>
+        
+
+        <article class="source-item">
+          <div>
+            <span class="eyebrow">공공데이터포털·소상공인시장진흥공단</span>
+            <h3>교육서비스업 proxy</h3>
+          </div>
+          <p>다음 모델링 단계의 교육환경 proxy 후보</p>
+          <dl>
+            <dt>Local evidence</dt><dd><code>data/raw/education/sbiz_store_20260331.zip, data/processed/education_service_counts_202603.csv</code></dd>
+            <dt>Audit note</dt><dd>이번 EDA 순위에는 보조 맥락으로만 두고, 확장 모델에서 별도 투입 예정</dd>
+          </dl>
+          <a href="https://www.data.go.kr/data/15083033/fileData.do" target="_blank" rel="noreferrer">공식 출처 열기</a>
+        </article>
+        </div>
+
+        <div class="two-col" style="margin-top:16px;">
+          <div class="panel">
+            <h3>raw 폴더 규모</h3>
+            <div class="table-scroll"><table><thead><tr><th>raw folder</th><th>files</th><th>size</th></tr></thead><tbody><tr><td>data/raw/admin</td><td>3</td><td>0.0MB</td></tr><tr><td>data/raw/education</td><td>5</td><td>325.5MB</td></tr><tr><td>data/raw/price_index</td><td>2</td><td>0.3MB</td></tr><tr><td>data/raw/real_transaction</td><td>46</td><td>399.6MB</td></tr><tr><td>data/raw/transport</td><td>8</td><td>1.0MB</td></tr></tbody></table></div>
+          </div>
+          <div class="panel">
+            <h3>실거래가 manifest 샘플</h3>
+            <p>전체 원자료 용량은 399.4MB, 권역은 gyeonggi / seoul입니다. CSV의 안내문/검색조건 행 때문에 실제 거래 행보다 non-empty line이 16줄 많다는 점을 기록했습니다.</p>
+            <div class="table-scroll"><table><thead><tr><th>권역</th><th>연도</th><th>원자료 파일</th><th>용량</th><th>공식 check count</th></tr></thead><tbody><tr><td>gyeonggi</td><td>2015</td><td>molit_apt_trade_gyeonggi_2015.csv</td><td>30.9MB</td><td>200,697</td></tr><tr><td>gyeonggi</td><td>2016</td><td>molit_apt_trade_gyeonggi_2016.csv</td><td>26.9MB</td><td>174,762</td></tr><tr><td>gyeonggi</td><td>2017</td><td>molit_apt_trade_gyeonggi_2017.csv</td><td>23.7MB</td><td>153,710</td></tr><tr><td>gyeonggi</td><td>2018</td><td>molit_apt_trade_gyeonggi_2018.csv</td><td>23.5MB</td><td>151,682</td></tr><tr><td>gyeonggi</td><td>2019</td><td>molit_apt_trade_gyeonggi_2019.csv</td><td>22.0MB</td><td>141,731</td></tr><tr><td>gyeonggi</td><td>2020</td><td>molit_apt_trade_gyeonggi_2020.csv</td><td>40.1MB</td><td>257,809</td></tr><tr><td>gyeonggi</td><td>2021</td><td>molit_apt_trade_gyeonggi_2021.csv</td><td>24.0MB</td><td>154,395</td></tr><tr><td>gyeonggi</td><td>2022</td><td>molit_apt_trade_gyeonggi_2022.csv</td><td>8.5MB</td><td>49,365</td></tr></tbody></table></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="pipeline">
+        <span class="eyebrow">2. Pipeline</span>
+        <h2>수집 자료가 결론으로 바뀌는 흐름</h2>
+        <div class="pipeline" aria-label="분석 파이프라인">
+          <div class="step"><strong>자료 수집</strong><span>MOLIT CSV, 행정코드, 교통, 교육 proxy, 지수 메타데이터 확보</span></div>
+          <div class="step"><strong>수집 검증</strong><span>연도·권역별 파일 크기, non-empty lines, official check count 기록</span></div>
+          <div class="step"><strong>후보군 확정</strong><span>서울·경기 계층 후보 17개와 교통 후보 5개를 분리</span></div>
+          <div class="step"><strong>거래 정제</strong><span>해제 거래 제외, 금액·면적·월·건축연한 변환</span></div>
+          <div class="step"><strong>월별 집계</strong><span>후보별 월 거래량과 ㎡당 가격 중앙값 산출</span></div>
+          <div class="step"><strong>EDA 지표</strong><span>상승률, 최대하락률, 회복기간, 연동성, 안정성 계산</span></div>
+          <div class="step"><strong>점수화</strong><span>7개 점수 min-max scaling 후 최종 평균 순위 산출</span></div>
+        </div>
+      </section>
+
+      <section id="preprocess">
+        <span class="eyebrow">3. Preprocessing</span>
+        <h2>어떻게 전처리했는가</h2>
+        <div class="two-col">
+          <div class="panel">
+            <h3>핵심 전처리 규칙</h3>
+            <ul class="rule-list">
+              <li><b>해제 거래 제외:</b> `해제사유발생일`이 `-`인 거래만 분석에 사용했습니다.</li>
+              <li><b>㎡당 가격:</b> `거래금액(만원) / 전용면적(㎡)`로 후보 간 가격 수준을 비교 가능하게 만들었습니다.</li>
+              <li><b>월별 중앙값:</b> 고가·저가 이상치 영향을 줄이기 위해 평균보다 중앙값을 가격지수의 기준값으로 사용했습니다.</li>
+              <li><b>가격지수:</b> 후보별 첫 유효 월 중앙값을 100으로 두고, 이후 월별 흐름을 비교했습니다.</li>
+              <li><b>저거래월 표시:</b> 월 거래량 5건 미만 비율을 별도 지표로 두어 동 단위 후보의 불안정성을 드러냈습니다.</li>
+              <li><b>점수화:</b> 방향이 다른 지표는 역방향 처리하고, 0~100 min-max scaling 후 평균했습니다.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3>후보군 정의</h3>
+            <p>기본 후보는 구/시군구 단위로 안정성을 확보하고, 교통 후보는 동 단위로 별도 추적했습니다.</p>
+            <div class="table-scroll" style="max-height:260px;"><table><thead><tr><th>권역</th><th>계층</th><th>후보</th><th>역할</th></tr></thead><tbody><tr><td>서울</td><td>상위</td><td>강남구</td><td>서울 최상위 기준 후보</td></tr><tr><td>서울</td><td>상위</td><td>서초구</td><td>서울 최상위 기준 후보</td></tr><tr><td>서울</td><td>중위</td><td>영등포구</td><td>서울 중간 기착지 후보</td></tr><tr><td>서울</td><td>중위</td><td>동작구</td><td>서울 중간 기착지 후보</td></tr><tr><td>서울</td><td>중위</td><td>마포구</td><td>서울 중간 기착지 후보</td></tr><tr><td>서울</td><td>하위</td><td>노원구</td><td>서울 상대 저가권 후보</td></tr><tr><td>서울</td><td>하위</td><td>도봉구</td><td>서울 상대 저가권 후보</td></tr><tr><td>서울</td><td>하위</td><td>금천구</td><td>서울 상대 저가권 후보</td></tr><tr><td>경기</td><td>상위</td><td>과천시</td><td>경기 최상위 기준 후보</td></tr><tr><td>경기</td><td>상위</td><td>성남시 분당구</td><td>경기 최상위 기준 후보</td></tr><tr><td>경기</td><td>중위</td><td>광명시</td><td>경기 중간 기착지 후보</td></tr><tr><td>경기</td><td>중위</td><td>안양시 동안구</td><td>경기 중간 기착지 후보</td></tr><tr><td>경기</td><td>중위</td><td>안양시 만안구</td><td>경기 중간 기착지 후보</td></tr><tr><td>경기</td><td>중위</td><td>하남시</td><td>경기 중간 기착지 후보</td></tr><tr><td>경기</td><td>하위</td><td>시흥시</td><td>경기 하위 출발지 후보</td></tr><tr><td>경기</td><td>하위</td><td>안산시 단원구</td><td>경기 하위 출발지 후보</td></tr><tr><td>경기</td><td>하위</td><td>안산시 상록구</td><td>경기 하위 출발지 후보</td></tr></tbody></table></div>
+            <h3 style="margin-top:18px;">교통 후보 정의</h3>
+            <div class="table-scroll" style="max-height:240px;"><table><thead><tr><th>후보</th><th>대표역</th><th>현재 노선</th><th>예정/기대 노선</th></tr></thead><tbody><tr><td>한강로동 일대</td><td>용산역·신용산역·삼각지역</td><td>1호선;4호선;경의중앙선;KTX 등</td><td>GTX-A·GTX-B 검토/예정 영향권</td></tr><tr><td>행당동 일대</td><td>왕십리역</td><td>2호선;5호선;수인분당선;경의중앙선</td><td>동북선·GTX-C 기대</td></tr><tr><td>청량리동 일대</td><td>청량리역</td><td>1호선;수인분당선;경의중앙선;KTX 등</td><td>GTX-B·GTX-C·면목선 기대</td></tr><tr><td>공덕동 일대</td><td>공덕역</td><td>5호선;6호선;경의중앙선;공항철도</td><td>신안산선 만리재역 기대</td></tr><tr><td>당산동 일대</td><td>당산역</td><td>2호선;9호선</td><td>GTX-B·신안산선 간접 수혜 가능성</td></tr></tbody></table></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="eda">
+        <span class="eyebrow">4. EDA Lens</span>
+        <h2>어떤 시각으로 데이터를 봤는가</h2>
+        <div class="question-grid">
+          <div class="question"><b>거래량은 충분한가?</b><span>월 거래량 중앙값과 저거래월 비율로 후보별 가격지수 신뢰도를 먼저 점검합니다.</span></div>
+          <div class="question"><b>평균 대신 중앙값이 필요한가?</b><span>평균-중앙값 괴리와 분포 범위를 확인해 이상치 영향을 설명합니다.</span></div>
+          <div class="question"><b>가격 흐름은 안정적인가?</b><span>서울, 경기, 교통 후보를 나누어 월별 가격지수 선그래프로 비교합니다.</span></div>
+          <div class="question"><b>얼마나 올랐는가?</b><span>누적 상승률은 성장력을 보여주지만, 낮은 출발 가격 효과를 함께 봅니다.</span></div>
+          <div class="question"><b>얼마나 덜 빠졌는가?</b><span>고점 대비 최대 하락률과 회복기간으로 위험을 분리합니다.</span></div>
+          <div class="question"><b>상급지와 같이 움직이는가?</b><span>서울 상위·경기 상위 기준지와의 가격지수 상관으로 연동성을 봅니다.</span></div>
+          <div class="question"><b>교통 후보가 실제로 의미 있나?</b><span>현재 노선 수와 가격 흐름을 연결하되 예정 노선은 보조 해석으로 둡니다.</span></div>
+          <div class="question"><b>왜 최종 순위가 나왔나?</b><span>7개 점수 분해를 통해 각 후보가 어떤 장단점으로 점수를 받았는지 확인합니다.</span></div>
+          <div class="question"><b>다음 모델로 어떻게 이어지나?</b><span>EDA에서 확인한 지역 계층, 교통, 교육 proxy를 회귀 모델의 설명 변수로 연결합니다.</span></div>
+        </div>
+      </section>
+
+      <section id="charts">
+        <span class="eyebrow">5. Visual Evidence</span>
+        <h2>EDA 도표 갤러리</h2>
+        <p>왼쪽 목록에서 도표를 선택하면 오른쪽에서 확인할 수 있습니다. 모든 이미지는 발표용으로 재생성한 readable chart를 사용합니다.</p>
+        <div class="button-row" id="stageFilters"></div>
+        <div class="gallery-layout panel" style="margin-top:12px;">
+          <div class="chart-list" id="chartList"></div>
+          <div class="chart-view">
+            <h3 id="chartTitle">도표 선택</h3>
+            <p id="chartWhy"></p>
+            <img id="chartImage" alt="선택한 EDA 도표" src="../share_package/chart_images_readable/00_readable_charts_contact_sheet.png">
+          </div>
+        </div>
+        <div class="two-col" style="margin-top:16px;">
+          <div class="panel contact">
+            <h3>개선 도표 전체 미리보기</h3>
+            <img src="../share_package/chart_images_readable/00_readable_charts_contact_sheet.png" alt="readable chart contact sheet">
+          </div>
+          <div class="panel">
+            <h3>가독성 점검 메모</h3>
+            <p>## 점검 결과<br><br>- 기존 도표는 한글 폰트가 깨지지는 않았지만, 후보가 많은 막대그래프에서 x축 라벨이 회전되어 발표 화면에서 읽기 어려웠다.<br>- 일부 도표는 값 라벨과 후보명이 작아 PPT에 삽입하면 해석 부담이 컸다.<br>- 선그래프는 계열이 많아 과밀했으나, 캔버스와 범례를 키우면 발표 보조자료로 사용할 수 있는 수준이었다.<br><br>## 개선 방식<br></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="scores">
+        <span class="eyebrow">6. Scoring</span>
+        <h2>어떤 결론에 어떻게 데이터를 구현했는가</h2>
+        <p>최종 점수는 단일 지표가 아니라 7개 관점의 평균입니다. 표에서 후보를 선택하면 오른쪽에서 점수 분해와 핵심 수치를 확인할 수 있습니다.</p>
+        <div class="score-layout">
+          <div class="panel">
+            <input id="rankSearch" class="search" type="search" placeholder="후보명, 권역, 유형 검색">
+            <div class="table-scroll">
+              <table class="ranking-table" id="rankingTable">
+                <thead>
+                  <tr>
+                    <th>후보</th>
+                    <th>유형</th>
+                    <th>권역</th>
+                    <th>최종점수</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="panel" id="scoreDetail">
+            <h3>후보를 선택하세요</h3>
+            <p>왼쪽 표를 클릭하면 점수 분해가 표시됩니다.</p>
+          </aside>
+        </div>
+
+        <div class="panel" style="margin-top:16px;">
+          <h3>상위 10개 결과표</h3>
+          <div class="table-scroll"><table><thead><tr><th>순위</th><th>후보</th><th>유형</th><th>점수</th><th>총거래</th><th>누적상승</th><th>최대하락</th><th>회복</th></tr></thead><tbody><tr><td>1</td><td>마포구</td><td>기본 후보</td><td>65.1</td><td>31,469</td><td>172.7%</td><td>-38.9%</td><td>5</td></tr><tr><td>2</td><td>강남구</td><td>기본 후보</td><td>65.1</td><td>45,579</td><td>186.4%</td><td>-34.0%</td><td>26</td></tr><tr><td>3</td><td>성남시 분당구</td><td>기본 후보</td><td>61.7</td><td>63,149</td><td>200.3%</td><td>-24.6%</td><td>31</td></tr><tr><td>4</td><td>서초구</td><td>기본 후보</td><td>61.5</td><td>35,145</td><td>118.2%</td><td>-49.4%</td><td>13</td></tr><tr><td>5</td><td>시흥시</td><td>기본 후보</td><td>61.4</td><td>67,578</td><td>113.6%</td><td>-23.8%</td><td>18</td></tr><tr><td>6</td><td>안산시 단원구</td><td>기본 후보</td><td>56.8</td><td>34,225</td><td>86.2%</td><td>-18.9%</td><td>미회복</td></tr><tr><td>7</td><td>공덕동 일대</td><td>교통 후보</td><td>56.1</td><td>3,034</td><td>279.7%</td><td>-37.8%</td><td>1</td></tr><tr><td>8</td><td>과천시</td><td>기본 후보</td><td>55.5</td><td>6,347</td><td>221.8%</td><td>-36.2%</td><td>30</td></tr><tr><td>9</td><td>노원구</td><td>기본 후보</td><td>53.3</td><td>73,989</td><td>138.3%</td><td>-26.6%</td><td>미회복</td></tr><tr><td>10</td><td>하남시</td><td>기본 후보</td><td>51.3</td><td>28,785</td><td>216.2%</td><td>-28.7%</td><td>미회복</td></tr></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="handoff">
+        <span class="eyebrow">7. Outputs</span>
+        <h2>확인해야 할 최종 산출물</h2>
+        <div class="two-col">
+          <div class="panel contact">
+            <h3>최종 발표자료 미리보기</h3>
+            <img src="../share_package/final_slide_images/00_final_slide_contact_sheet.png" alt="final slide contact sheet">
+          </div>
+          <div class="panel">
+            <h3>바로 열 파일</h3>
+            <p>세부 설명은 보고서, 발표 흐름은 PPT와 slide contact sheet, 수치 검증은 tables 폴더를 보면 됩니다.</p>
+            <div class="link-list">
+              <a href="../share_package/ppt/수도권_상급지_이동_루트_EDA_최종발표자료.pptx">최종 PPT</a>
+              <a href="../share_package/report/수도권_상급지_이동_루트_EDA_보고서.docx">EDA 보고서</a>
+              <a href="../share_package/tables/final_route_ranking.csv">최종 순위 CSV</a>
+              <a href="../share_package/tables/eda_metrics_by_candidate.csv">지표 CSV</a>
+              <a href="../share_package/README_공유자료_목록.md">공유자료 목록</a>
+            </div>
+            <div class="callout" style="margin-top:16px;">다음 단계는 기본 모델 `log(㎡당 실거래가) = 지역 계층 + 전용면적 + 층 + 건축연한 + 거래월 고정효과`에서 시작하고, 교통 접근성과 교육 proxy를 추가해 EDA 순위와 충돌하는지 확인하는 것입니다.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const scoreRows = [{"name": "마포구", "kind": "기본 후보", "scope": "서울", "final_score": 65.07663777221242, "scores": {"진입 가능성": 50.20849193229971, "상승력": 50.88531976722066, "하락 방어": 61.65017796793781, "회복 속도": 90.9090909090909, "상급지 연동": 42.35957430512834, "거래 안정": 100.0, "교통": 59.523809523809526}, "facts": {"총 거래": "31,469", "월 거래 중앙값": "185.5건", "최신 중앙값": "1,708.3만원/㎡", "누적 상승": "172.7%", "최대 하락": "-38.9%", "회복 기간": "5개월", "상태": "충분 / 안정"}}, {"name": "강남구", "kind": "기본 후보", "scope": "서울", "final_score": 65.07484643459782, "scores": {"진입 가능성": 0.0, "상승력": 56.964132004145064, "하락 방어": 70.97229392830725, "회복 속도": 43.18181818181818, "상급지 연동": 84.40568092791423, "거래 안정": 100.0, "교통": 100.0}, "facts": {"총 거래": "45,579", "월 거래 중앙값": "259.5건", "최신 중앙값": "2,915.9만원/㎡", "누적 상승": "186.4%", "최대 하락": "-34.0%", "회복 기간": "26개월", "상태": "충분 / 안정"}}, {"name": "성남시 분당구", "kind": "기본 후보", "scope": "경기", "final_score": 61.671295790043935, "scores": {"진입 가능성": 45.3320073317749, "상승력": 63.149042550603106, "하락 방어": 88.99594396566879, "회복 속도": 31.818181818181827, "상급지 연동": 78.59437105455513, "거래 안정": 100.0, "교통": 23.809523809523807}, "facts": {"총 거래": "63,149", "월 거래 중앙값": "379.0건", "최신 중앙값": "1,825.6만원/㎡", "누적 상승": "200.3%", "최대 하락": "-24.6%", "회복 기간": "31개월", "상태": "충분 / 안정"}}, {"name": "서초구", "kind": "기본 후보", "scope": "서울", "final_score": 61.458033022063084, "scores": {"진입 가능성": 39.432301742704176, "상승력": 26.78026774546386, "하락 방어": 41.680885842582384, "회복 속도": 72.72727272727273, "상급지 연동": 94.82359833451363, "거래 안정": 100.0, "교통": 54.761904761904766}, "facts": {"총 거래": "35,145", "월 거래 중앙값": "217.0건", "최신 중앙값": "1,967.5만원/㎡", "누적 상승": "118.2%", "최대 하락": "-49.4%", "회복 기간": "13개월", "상태": "충분 / 안정"}}, {"name": "시흥시", "kind": "기본 후보", "scope": "경기", "final_score": 61.448337077887274, "scores": {"진입 가능성": 96.63280588311653, "상승력": 24.75453464696649, "하락 방어": 90.46615466635615, "회복 속도": 61.36363636363637, "상급지 연동": 30.730751794659163, "거래 안정": 100.0, "교통": 26.190476190476193}, "facts": {"총 거래": "67,578", "월 거래 중앙값": "482.0건", "최신 중앙값": "591.8만원/㎡", "누적 상승": "113.6%", "최대 하락": "-23.8%", "회복 기간": "18개월", "상태": "충분 / 안정"}}, {"name": "안산시 단원구", "kind": "기본 후보", "scope": "경기", "final_score": 56.769814394099406, "scores": {"진입 가능성": 93.1057298577542, "상승력": 12.589368500883264, "하락 방어": 100.0, "회복 속도": 0.0, "상급지 연동": 36.931697638153636, "거래 안정": 100.0, "교통": 54.761904761904766}, "facts": {"총 거래": "34,225", "월 거래 중앙값": "228.5건", "최신 중앙값": "676.6만원/㎡", "누적 상승": "86.2%", "최대 하락": "-18.9%", "회복 기간": "미회복", "상태": "충분 / 안정"}}, {"name": "공덕동 일대", "kind": "교통 후보", "scope": "교통 후보", "final_score": 56.13985592615885, "scores": {"진입 가능성": 7.887400837084286, "상승력": 98.27440905199481, "하락 방어": 63.84697511300345, "회복 속도": 100.0, "상급지 연동": 29.57193808276101, "거래 안정": 88.63636363636364, "교통": 4.761904761904762}, "facts": {"총 거래": "3,034", "월 거래 중앙값": "18.0건", "최신 중앙값": "2,726.2만원/㎡", "누적 상승": "279.7%", "최대 하락": "-37.8%", "회복 기간": "1개월", "상태": "주의 / 보통"}}, {"name": "과천시", "kind": "기본 후보", "scope": "경기", "final_score": 55.54266114229436, "scores": {"진입 가능성": 10.985848431027904, "상승력": 72.6686152555049, "하락 방어": 66.94070110606447, "회복 속도": 34.09090909090909, "상급지 연동": 100.0, "거래 안정": 96.96969696969697, "교통": 7.142857142857142}, "facts": {"총 거래": "6,347", "월 거래 중앙값": "42.0건", "최신 중앙값": "2,651.7만원/㎡", "누적 상승": "221.8%", "최대 하락": "-36.2%", "회복 기간": "30개월", "상태": "충분 / 안정"}}, {"name": "노원구", "kind": "기본 후보", "scope": "서울", "final_score": 53.34552937858874, "scores": {"진입 가능성": 79.16776724907153, "상승력": 35.69365207295515, "하락 방어": 85.17292679815216, "회복 속도": 0.0, "상급지 연동": 21.003407148989957, "거래 안정": 100.0, "교통": 52.38095238095239}, "facts": {"총 거래": "73,989", "월 거래 중앙값": "455.0건", "최신 중앙값": "1,011.8만원/㎡", "누적 상승": "138.3%", "최대 하락": "-26.6%", "회복 기간": "미회복", "상태": "충분 / 안정"}}, {"name": "하남시", "kind": "기본 후보", "scope": "경기", "final_score": 51.25423369969426, "scores": {"진입 가능성": 67.87659426625773, "상승력": 70.15497417433595, "하락 방어": 81.19780260639999, "회복 속도": 0.0, "상급지 연동": 34.788360088961376, "거래 안정": 100.0, "교통": 4.761904761904762}, "facts": {"총 거래": "28,785", "월 거래 중앙값": "190.5건", "최신 중앙값": "1,283.4만원/㎡", "누적 상승": "216.2%", "최대 하락": "-28.7%", "회복 기간": "미회복", "상태": "충분 / 안정"}}, {"name": "안양시 만안구", "kind": "기본 후보", "scope": "경기", "final_score": 51.13380825142965, "scores": {"진입 가능성": 82.08557632665449, "상승력": 47.448390177885294, "하락 방어": 75.08390441577662, "회복 속도": 27.272727272727266, "상급지 연동": 21.284154805059153, "거래 안정": 100.0, "교통": 4.761904761904762}, "facts": {"총 거래": "24,849", "월 거래 중앙값": "182.0건", "최신 중앙값": "941.7만원/㎡", "누적 상승": "164.9%", "최대 하락": "-31.9%", "회복 기간": "33개월", "상태": "충분 / 안정"}}, {"name": "동작구", "kind": "기본 후보", "scope": "서울", "final_score": 50.937662396789506, "scores": {"진입 가능성": 52.20425904185962, "상승력": 56.67675785168197, "하락 방어": 62.81664967263958, "회복 속도": 0.0, "상급지 연동": 18.199303544678738, "거래 안정": 100.0, "교통": 66.66666666666666}, "facts": {"총 거래": "31,502", "월 거래 중앙값": "194.0건", "최신 중앙값": "1,660.3만원/㎡", "누적 상승": "185.7%", "최대 하락": "-38.3%", "회복 기간": "미회복", "상태": "충분 / 안정"}}, {"name": "광명시", "kind": "기본 후보", "scope": "경기", "final_score": 50.57167751089211, "scores": {"진입 가능성": 78.37742835436148, "상승력": 34.224951062153934, "하락 방어": 85.32356186811705, "회복 속도": 0.0, "상급지 연동": 53.69484891065986, "거래 안정": 100.0, "교통": 2.380952380952381}, "facts": {"총 거래": "38,403", "월 거래 중앙값": "254.0건", "최신 중앙값": "1,030.9만원/㎡", "누적 상승": "135.0%", "최대 하락": "-26.5%", "회복 기간": "미회복", "상태": "충분 / 안정"}}, {"name": "행당동 일대", "kind": "교통 후보", "scope": "교통 후보", "final_score": 50.041971185379104, "scores": {"진입 가능성": 24.157404671477906, "상승력": 100.0, "하락 방어": 59.65916391413402, "회복 속도": 29.545454545454547, "상급지 연동": 38.98805222286429, "거래 안정": 93.18181818181819, "교통": 4.761904761904762}, "facts": {"총 거래": "5,575", "월 거래 중앙값": "34.5건", "최신 중앙값": "2,334.9만원/㎡", "누적 상승": "283.6%", "최대 하락": "-40.0%", "회복 기간": "32개월", "상태": "충분 / 안정"}}, {"name": "안산시 상록구", "kind": "기본 후보", "scope": "경기", "final_score": 48.547530303772, "scores": {"진입 가능성": 100.0, "상승력": 0.0, "하락 방어": 93.2886716233622, "회복 속도": 0.0, "상급지 연동": 34.639278598279816, "거래 안정": 100.0, "교통": 11.904761904761903}, "facts": {"총 거래": "23,638", "월 거래 중앙값": "147.0건", "최신 중앙값": "510.8만원/㎡", "누적 상승": "57.7%", "최대 하락": "-22.4%", "회복 기간": "미회복", "상태": "충분 / 안정"}}, {"name": "도봉구", "kind": "기본 후보", "scope": "서울", "final_score": 48.1174283878908, "scores": {"진입 가능성": 86.74351197354963, "상승력": 30.112536263114524, "하락 방어": 74.57772604943099, "회복 속도": 0.0, "상급지 연동": 31.10251014342616, "거래 안정": 100.0, "교통": 14.285714285714285}, "facts": {"총 거래": "31,929", "월 거래 중앙값": "196.0건", "최신 중앙값": "829.6만원/㎡", "누적 상승": "125.7%", "최대 하락": "-32.2%", "회복 기간": "미회복", "상태": "충분 / 안정"}}, {"name": "영등포구", "kind": "기본 후보", "scope": "서울", "final_score": 47.41846868237112, "scores": {"진입 가능성": 58.808624377193624, "상승력": 56.67043994918778, "하락 방어": 0.0, "회복 속도": 54.54545454545455, "상급지 연동": 0.0, "거래 안정": 100.0, "교통": 61.904761904761905}, "facts": {"총 거래": "35,594", "월 거래 중앙값": "237.0건", "최신 중앙값": "1,501.5만원/㎡", "누적 상승": "185.7%", "최대 하락": "-71.2%", "회복 기간": "21개월", "상태": "충분 / 안정"}}, {"name": "안양시 동안구", "kind": "기본 후보", "scope": "경기", "final_score": 47.25268980300281, "scores": {"진입 가능성": 75.04055510808983, "상승력": 34.49943889998333, "하락 방어": 80.29146442621354, "회복 속도": 0.0, "상급지 연동": 38.556417805780605, "거래 안정": 100.0, "교통": 2.380952380952381}, "facts": {"총 거래": "55,260", "월 거래 중앙값": "372.0건", "최신 중앙값": "1,111.1만원/㎡", "누적 상승": "135.6%", "최대 하락": "-29.2%", "회복 기간": "미회복", "상태": "충분 / 안정"}}, {"name": "금천구", "kind": "기본 후보", "scope": "서울", "final_score": 45.926448876474275, "scores": {"진입 가능성": 83.26301235184013, "상승력": 28.90218691040276, "하락 방어": 61.544465808361124, "회복 속도": 0.0, "상급지 연동": 43.013572302811156, "거래 안정": 100.0, "교통": 4.761904761904762}, "facts": {"총 거래": "13,497", "월 거래 중앙값": "89.0건", "최신 중앙값": "913.4만원/㎡", "누적 상승": "123.0%", "최대 하락": "-39.0%", "회복 기간": "미회복", "상태": "충분 / 안정"}}, {"name": "한강로동 일대", "kind": "교통 후보", "scope": "교통 후보", "final_score": 45.85945324689639, "scores": {"진입 가능성": 20.96437325057707, "상승력": 82.48075970247007, "하락 방어": 30.66298393149988, "회복 속도": 70.45454545454545, "상급지 연동": 29.656973592645514, "거래 안정": 77.27272727272727, "교통": 9.523809523809524}, "facts": {"총 거래": "1,473", "월 거래 중앙값": "10.0건", "최신 중앙값": "2,411.7만원/㎡", "누적 상승": "244.0%", "최대 하락": "-55.1%", "회복 기간": "14개월", "상태": "주의 / 보통"}}, {"name": "청량리동 일대", "kind": "교통 후보", "scope": "교통 후보", "final_score": 39.563494741996486, "scores": {"진입 가능성": 77.17313168080007, "상승력": 36.984146449246374, "하락 방어": 58.92157466087264, "회복 속도": 0.0, "상급지 연동": 30.92188745933338, "거래 안정": 68.18181818181819, "교통": 4.761904761904762}, "facts": {"총 거래": "1,208", "월 거래 중앙값": "7.0건", "최신 중앙값": "1,059.8만원/㎡", "누적 상승": "141.3%", "최대 하락": "-40.4%", "회복 기간": "미회복", "상태": "부족 / 불안정"}}, {"name": "당산동 일대", "kind": "교통 후보", "scope": "교통 후보", "final_score": 37.276348256943784, "scores": {"진입 가능성": 57.03528637778707, "상승력": 46.39306093545269, "하락 방어": 6.055831934113812, "회복 속도": 68.18181818181819, "상급지 연동": 15.086622187616536, "거래 안정": 68.18181818181819, "교통": 0.0}, "facts": {"총 거래": "1,033", "월 거래 중앙값": "7.0건", "최신 중앙값": "1,544.2만원/㎡", "누적 상승": "162.5%", "최대 하락": "-68.0%", "회복 기간": "15개월", "상태": "부족 / 불안정"}}];
+    const charts = [{"stage": "데이터 건강", "tag": "거래량", "file": "../share_package/chart_images_readable/01_volume_median_monthly_count_readable.png", "title": "후보별 월별 거래량 중앙값", "why": "분석 가능한 후보와 주의 후보를 구분", "exists": "true"}, {"stage": "데이터 건강", "tag": "거래 안정성", "file": "../share_package/chart_images_readable/02_low_volume_rate_readable.png", "title": "저거래월 비율", "why": "월 거래량 부족이 가격지수 안정성에 미치는 위험 확인", "exists": "true"}, {"stage": "전처리 검증", "tag": "가격 분포", "file": "../share_package/chart_images_readable/03_price_distribution_range_readable.png", "title": "㎡당 가격 분포 범위", "why": "후보별 가격 수준과 분포 폭 확인", "exists": "true"}, {"stage": "전처리 검증", "tag": "이상치", "file": "../share_package/chart_images_readable/04_mean_median_gap_readable.png", "title": "평균-중앙값 괴리율", "why": "중앙값 기반 가격지수를 쓰는 근거", "exists": "true"}, {"stage": "가격 흐름", "tag": "서울", "file": "../share_package/chart_images_readable/05_price_index_seoul_readable.png", "title": "서울 후보 월별 가격지수", "why": "서울 상위·중위·하위 흐름 비교", "exists": "true"}, {"stage": "가격 흐름", "tag": "경기", "file": "../share_package/chart_images_readable/06_price_index_gyeonggi_readable.png", "title": "경기 후보 월별 가격지수", "why": "경기 상위·중위·하위 흐름 비교", "exists": "true"}, {"stage": "가격 흐름", "tag": "교통 후보", "file": "../share_package/chart_images_readable/07_price_index_transport_candidates_readable.png", "title": "교통 우수 후보군 가격지수", "why": "동 단위 교통 후보의 흐름과 변동성 확인", "exists": "true"}, {"stage": "성과", "tag": "상승력", "file": "../share_package/chart_images_readable/08_cumulative_return_readable.png", "title": "누적 상승률", "why": "기준월 대비 상승력 비교", "exists": "true"}, {"stage": "위험", "tag": "하락 방어", "file": "../share_package/chart_images_readable/09_max_drawdown_readable.png", "title": "고점 대비 최대 하락률", "why": "하락장 방어력 비교", "exists": "true"}, {"stage": "위험", "tag": "회복 속도", "file": "../share_package/chart_images_readable/10_recovery_months_readable.png", "title": "회복 소요 기간", "why": "하락 후 기존 고점 회복 여부와 속도 확인", "exists": "true"}, {"stage": "연동성", "tag": "상급지", "file": "../share_package/chart_images_readable/11_upper_correlation_heatmap_readable.png", "title": "상급지 연동성 heatmap", "why": "서울·경기 상위 기준지와 가격 흐름 유사성 확인", "exists": "true"}, {"stage": "점수화", "tag": "교통 후보", "file": "../share_package/chart_images_readable/12_transport_candidate_score_readable.png", "title": "교통 후보 적합성 점수", "why": "교통 후보 안에서 중간 기착지 가능성 비교", "exists": "true"}, {"stage": "점수화", "tag": "최종 순위", "file": "../share_package/chart_images_readable/13_final_route_ranking_readable.png", "title": "상급지 이동 적합성 최종 순위", "why": "7개 지표 평균으로 산출한 종합 결과", "exists": "true"}];
+    const scoreLabels = ["진입 가능성", "상승력", "하락 방어", "회복 속도", "상급지 연동", "거래 안정", "교통"];
+
+    function fmtScore(value) {
+      if (value === null || Number.isNaN(value)) return "-";
+      return value.toFixed(1);
+    }
+
+    function renderRanking(filterText = "") {
+      const tbody = document.querySelector("#rankingTable tbody");
+      const needle = filterText.trim().toLowerCase();
+      const rows = scoreRows
+        .filter((row) => {
+          const haystack = [row.name, row.kind, row.scope].join(" ").toLowerCase();
+          return haystack.includes(needle);
+        })
+        .sort((a, b) => b.final_score - a.final_score);
+      tbody.innerHTML = "";
+      rows.forEach((row) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = "<td><b>" + row.name + "</b></td><td>" + row.kind + "</td><td>" + row.scope + "</td><td>" + fmtScore(row.final_score) + "</td>";
+        tr.addEventListener("click", () => renderScoreDetail(row));
+        tbody.appendChild(tr);
+      });
+      if (rows.length) renderScoreDetail(rows[0]);
+    }
+
+    function renderScoreDetail(row) {
+      const detail = document.querySelector("#scoreDetail");
+      const bars = scoreLabels.map((label) => {
+        const value = row.scores[label];
+        const width = Math.max(0, Math.min(100, value || 0));
+        return "<div class='score-bar'><div class='label'><span>" + label + "</span><span>" + fmtScore(value) + "</span></div><div class='track'><div class='fill' style='width:" + width + "%'></div></div></div>";
+      }).join("");
+      const facts = Object.entries(row.facts).map(([key, value]) => {
+        return "<div class='fact'><b>" + key + "</b><span>" + value + "</span></div>";
+      }).join("");
+      detail.innerHTML = "<span class='eyebrow'>" + row.scope + " / " + row.kind + "</span><h3>" + row.name + " · " + fmtScore(row.final_score) + "점</h3><p>선택 후보의 지표별 강약입니다. 100에 가까울수록 해당 관점에서 유리하게 반영되었습니다.</p><div class='score-bars'>" + bars + "</div><div class='fact-grid'>" + facts + "</div>";
+    }
+
+    function renderFilters() {
+      const target = document.querySelector("#stageFilters");
+      const stages = ["전체", ...Array.from(new Set(charts.map((chart) => chart.stage)))];
+      target.innerHTML = "";
+      stages.forEach((stage, index) => {
+        const button = document.createElement("button");
+        button.className = "btn" + (index === 0 ? " active" : "");
+        button.type = "button";
+        button.textContent = stage;
+        button.addEventListener("click", () => {
+          document.querySelectorAll("#stageFilters .btn").forEach((item) => item.classList.remove("active"));
+          button.classList.add("active");
+          renderCharts(stage);
+        });
+        target.appendChild(button);
+      });
+    }
+
+    function renderCharts(stage = "전체") {
+      const list = document.querySelector("#chartList");
+      const filtered = charts.filter((chart) => stage === "전체" || chart.stage === stage);
+      list.innerHTML = "";
+      filtered.forEach((chart, index) => {
+        const button = document.createElement("button");
+        button.className = "chart-pick" + (index === 0 ? " active" : "");
+        button.type = "button";
+        button.innerHTML = "<small>" + chart.stage + " · " + chart.tag + "</small><b>" + chart.title + "</b><span>" + chart.why + "</span>";
+        button.addEventListener("click", () => {
+          document.querySelectorAll(".chart-pick").forEach((item) => item.classList.remove("active"));
+          button.classList.add("active");
+          setChart(chart);
+        });
+        list.appendChild(button);
+      });
+      if (filtered.length) setChart(filtered[0]);
+    }
+
+    function setChart(chart) {
+      document.querySelector("#chartTitle").textContent = chart.title;
+      document.querySelector("#chartWhy").textContent = chart.why;
+      const img = document.querySelector("#chartImage");
+      img.src = chart.file;
+      img.alt = chart.title;
+    }
+
+    document.querySelector("#rankSearch").addEventListener("input", (event) => renderRanking(event.target.value));
+    renderRanking();
+    renderFilters();
+    renderCharts();
+  </script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "GBD": {
+    "name": "강남 업무지구 (강남구)",
+    "description": "수도권 최대의 오피스 및 대기업 밀집지구",
+    "employees": 800000,
+    "average_salary_ten_thousand_won": 6200,
+    "mass_constant_billion_won": 49600.0
+  },
+  "YBD": {
+    "name": "여의도 업무지구 (영등포구)",
+    "description": "금융기관, 증권가 및 방송·미디어 본사 밀집지구",
+    "employees": 450000,
+    "average_salary_ten_thousand_won": 5967,
+    "mass_constant_billion_won": 26851.5
+  },
+  "CBD": {
+    "name": "도심 업무지구 (종로구/중구 대표)",
+    "description": "전통적인 대기업 본사, 공공기관 및 외국계 지사 밀집지구",
+    "employees": 270000,
+    "average_salary_ten_thousand_won": 6056,
+    "mass_constant_billion_won": 16351.2
+  },
+  "BBD": {
+    "name": "판교 업무지구 (성남시 분당구)",
+    "description": "IT 대기업, 게임사 및 첨단 R&D 연구소 밀집지구",
+    "employees": 300000,
+    "average_salary_ten_thousand_won": 5314,
+    "mass_constant_billion_won": 15942.0
+  }
+}

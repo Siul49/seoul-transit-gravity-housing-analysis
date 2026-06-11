@@ -1,0 +1,31 @@
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:                    mdd   R-squared:                       0.084
+Model:                            OLS   Adj. R-squared:                  0.084
+Method:                 Least Squares   F-statistic:                     326.6
+Date:                Wed, 10 Jun 2026   Prob (F-statistic):               0.00
+Time:                        16:28:53   Log-Likelihood:                 13742.
+No. Observations:               17845   AIC:                        -2.747e+04
+Df Residuals:                   17839   BIC:                        -2.743e+04
+Df Model:                           5                                         
+Covariance Type:            nonrobust                                         
+==================================================================================
+                     coef    std err          t      P>|t|      [0.025      0.975]
+----------------------------------------------------------------------------------
+Intercept         -0.7949      0.017    -46.501      0.000      -0.828      -0.761
+log_acc            0.0762      0.002     34.061      0.000       0.072       0.081
+area_grp           0.0004    2.9e-05     14.263      0.000       0.000       0.000
+floor             -0.0044      0.000    -18.452      0.000      -0.005      -0.004
+age               -0.0011      0.000    -11.211      0.000      -0.001      -0.001
+is_major_brand    -0.0265      0.002    -10.852      0.000      -0.031      -0.022
+==============================================================================
+Omnibus:                       31.146   Durbin-Watson:                   1.503
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):               28.321
+Skew:                          -0.060   Prob(JB):                     7.08e-07
+Kurtosis:                       2.847   Cond. No.                     1.81e+03
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+[2] The condition number is large, 1.81e+03. This might indicate that there are
+strong multicollinearity or other numerical problems.
